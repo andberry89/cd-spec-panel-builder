@@ -1,13 +1,16 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import { formControl } from './formControl'
+import { createStorage } from './storage'
+import { loadPanelDraft } from '../panelDraft'
 import App from '../App.vue'
 import integra from './fixtures/integra-tested.html?raw'
 
 it('copies the complete Tested Specs Integra panel from the form', async () => {
   const writeText = vi.fn<(html: string) => Promise<void>>().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
-  const wrapper = mount(App)
+  vi.stubGlobal('localStorage', createStorage())
+  let wrapper = mount(App)
   try {
     const byCaption = (caption: string) => formControl(wrapper, caption)
     await byCaption('Panel template').setValue('testedSpecs')
@@ -38,11 +41,43 @@ it('copies the complete Tested Specs Integra panel from the form', async () => {
     expect(byCaption('Observed').element.closest('label')?.textContent).toContain('· mpg')
     await wrapper.get('button.copy-button').trigger('click')
     expect(writeText).toHaveBeenCalledWith(integra.trimEnd())
+    const addEngine = () => wrapper.get('.variants-header button').trigger('click')
+    const copyAndCheckAcura = async () => {
+      expect(byCaption('Block material').element).toHaveProperty('value', 'aluminum')
+      expect(byCaption('Head material').element).toHaveProperty('value', 'aluminum')
+      expect(byCaption('Power at (rpm)').element).toHaveProperty('value', '6500')
+      await wrapper.get('button.copy-button').trigger('click')
+      expect(writeText).toHaveBeenLastCalledWith(integra.trimEnd())
+    }
+
+    await addEngine()
+    await addEngine()
+    await copyAndCheckAcura()
+    await vi.waitFor(() => {
+      expect(loadPanelDraft()?.panel.vehicleOne.powertrainVariants).toHaveLength(3)
+    })
+    wrapper.unmount()
+    wrapper = mount(App)
+    expect(wrapper.findAll('.variant-entry')).toHaveLength(3)
+    await copyAndCheckAcura()
+
+    const second = wrapper.findAll('.variant-entry')[1]!
+    const secondPower = second.get('input[placeholder="535"]')
+    await secondPower.setValue('   ')
+    await copyAndCheckAcura()
+    await secondPower.setValue('280')
+    await wrapper.get('button.copy-button').trigger('click')
+    expect(writeText.mock.lastCall?.[0]).toContain(
+      '<strong>ENGINES</strong><br>\nturbocharged and intercooled 16-valve inline-4, 320 hp, 310 lb-ft<br>\n280 hp</p>',
+    )
+    await secondPower.setValue('')
+    await copyAndCheckAcura()
     await byCaption('System type').setValue('electric')
     expect(byCaption('75-mph Highway Driving').element.closest('label')?.textContent).toContain('· MPGe')
     expect(byCaption('75-mph Highway Range').element.closest('label')?.textContent).toContain('· mi')
   } finally {
     wrapper.unmount()
+    vi.unstubAllGlobals()
     Reflect.deleteProperty(navigator, 'clipboard')
   }
 })

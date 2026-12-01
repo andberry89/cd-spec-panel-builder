@@ -1,3 +1,4 @@
+import { activePowertrainOptions } from './data/powertrainOptions'
 import { fuelEconomyUnit, isMeasuredEconomyField } from './data/fieldCatalog'
 import type { PanelType } from './types/panel'
 import type { EngineEntry, PowertrainVariant, SectionKey, SpecField, Vehicle, VehicleTypeSpec } from './types/vehicle'
@@ -400,7 +401,7 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], interiorSound:
   const epaIds = ['epa-fuel-economy', 'epa-electricity', 'epa-range']
   const tested = fields.filter((field) => !epaIds.includes(field.id))
   const epa = fields.filter((field) => epaIds.includes(field.id))
-  const economyUnit = fuelEconomyUnit(vehicle)
+  const economyUnit = fuelEconomyUnit(vehicle.powertrainVariants)
   const testedLines = tested.map((field) => {
     const bareReading = /^\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?$/.test(field.value.trim())
     return row(isMeasuredEconomyField(field.id) && bareReading ? { ...field, unit: economyUnit } : field)
@@ -519,7 +520,7 @@ export const generatePanelHtml = (
     ? '<p><a class="body-btn-link" href="https://www.caranddriver.com/features/a32018270/how-we-test-cars/" target="_self" data-vars-ga-call-to-action="C/D TESTING EXPLAINED" data-vars-ga-outbound-link="https://www.caranddriver.com/features/a32018270/how-we-test-cars/"><em>C/D</em> TESTING EXPLAINED</a></p>'
     : ''
   const vehicleBlocks = vehicles.flatMap((vehicle, index) => [
-    renderVehicle(vehicle, panelType),
+    renderVehicle({ ...vehicle, powertrainVariants: activePowertrainOptions(vehicle.powertrainVariants) }, panelType),
     ...(index === 0 && testingLink ? [testingLink] : []),
   ])
   return ['<p><strong>Specifications</strong></p>', ...vehicleBlocks]

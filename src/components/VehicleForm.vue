@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { activePowertrainOptions } from '../data/powertrainOptions'
 import SpecFieldForm from './SpecFieldForm.vue'
 import VehicleTypeForm from './VehicleTypeForm.vue'
 import PriceForm from './PriceForm.vue'
@@ -88,18 +90,20 @@ const updateVisibleFields = (sectionKey: SectionKey, fields: SpecField[]) => {
   updateSectionFields(sectionKey, fields)
 }
 
+const activeOptions = computed(() => activePowertrainOptions(props.modelValue.powertrainVariants))
+
 const displaySectionLabel = (key: SectionKey) => {
   if (key === 'testing' && props.panelType === 'firstDrive') return 'Performance (C/D est)'
   if (key === 'testing' && props.panelType === 'longTerm') return 'C/D Test Results: New'
-  if (key === 'fuelEconomy' && props.modelValue.powertrainVariants.some((variant) => variant.type === 'electric')) {
+  if (key === 'fuelEconomy' && activeOptions.value.some((variant) => variant.type === 'electric')) {
     return 'Fuel Economy and Charging'
   }
   if (key === 'powertrain') {
-    return props.modelValue.powertrainVariants.some((variant) => variant.type !== 'combustion')
+    return activeOptions.value.some((variant) => variant.type !== 'combustion')
       ? 'Powertrains'
       : 'Engines'
   }
-  if (key === 'transmission' && props.modelValue.powertrainVariants.some((variant) => variant.type !== 'combustion')) return 'Transmission(s)'
+  if (key === 'transmission' && activeOptions.value.some((variant) => variant.type !== 'combustion')) return 'Transmission(s)'
   return sectionLabels[key]
 }
 </script>
@@ -151,6 +155,7 @@ const displaySectionLabel = (key: SectionKey) => {
           <CombinedPowertrainsForm
             v-else-if="sectionKey === 'powertrain'"
             :model-value="modelValue.powertrainVariants"
+            :single-engine-id="activeOptions.length === 1 && activeOptions[0]?.type === 'combustion' ? activeOptions[0].id : undefined"
             @update:model-value="updatePowertrainVariants"
           />
           <SpecFieldForm
@@ -158,7 +163,7 @@ const displaySectionLabel = (key: SectionKey) => {
             :section-label="displaySectionLabel(sectionKey)"
             :panel-type="panelType"
             :fields="visibleFields(sectionKey)"
-            :economy-unit="sectionKey === 'fuelEconomy' ? fuelEconomyUnit(modelValue) : undefined"
+            :economy-unit="sectionKey === 'fuelEconomy' ? fuelEconomyUnit(activeOptions) : undefined"
             @update:fields="updateVisibleFields(sectionKey, $event)"
           />
           <label v-if="sectionKey === 'fuelEconomy'" class="epa-spacing">
