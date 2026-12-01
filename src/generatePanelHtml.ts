@@ -1,3 +1,4 @@
+import { fuelEconomyUnit, isMeasuredEconomyField } from './data/fieldCatalog'
 import type { PanelType } from './types/panel'
 import type { EngineEntry, PowertrainVariant, SectionKey, SpecField, Vehicle, VehicleTypeSpec } from './types/vehicle'
 
@@ -101,7 +102,7 @@ const engineDescription = (engine: EngineEntry, multiple = false) => {
     if (engine.blockMaterial && engine.headMaterial) {
       const block = engine.blockMaterial === 'iron-and-aluminum' ? 'iron and aluminum' : engine.blockMaterial
       if (engine.blockMaterial === engine.headMaterial) {
-        details.push(`${block} block and heads`)
+        details.push(`${block} block and head${engine.pluralHeads ? 's' : ''}`)
       } else {
         details.push(`${block} block and ${engine.headMaterial} head${engine.pluralHeads ? 's' : ''}`)
       }
@@ -399,11 +400,14 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], interiorSound:
   const epaIds = ['epa-fuel-economy', 'epa-electricity', 'epa-range']
   const tested = fields.filter((field) => !epaIds.includes(field.id))
   const epa = fields.filter((field) => epaIds.includes(field.id))
-  const isElectric = vehicle.powertrainVariants.length > 0
-    && vehicle.powertrainVariants.every((variant) => variant.type === 'electric')
+  const economyUnit = fuelEconomyUnit(vehicle)
+  const testedLines = tested.map((field) => {
+    const bareReading = /^\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?$/.test(field.value.trim())
+    return row(isMeasuredEconomyField(field.id) && bareReading ? { ...field, unit: economyUnit } : field)
+  })
   const hasPhevVariant = vehicle.powertrainVariants.some((variant) => variant.type === 'hybrid' && variant.plugInHybrid)
   const allEpaEstimated = epa.length > 0 && epa.every((field) => field.qualifier === 'C/D est')
-  const fuelHeading = isElectric
+  const fuelHeading = economyUnit === 'MPGe'
     ? '<em><strong>C/D</strong></em><strong> FUEL ECONOMY AND CHARGING</strong>'
     : '<em><strong>C/D</strong></em><strong> FUEL ECONOMY</strong>'
   const epaLines = epa.map((field) => {
@@ -417,7 +421,7 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], interiorSound:
       : ''
     const valueField = {
       ...field,
-      ...(field.id === 'epa-fuel-economy' ? { unit: isElectric ? 'MPGe' : 'mpg' } : {}),
+      ...(field.id === 'epa-fuel-economy' ? { unit: economyUnit } : {}),
       qualifier: field.qualifier === 'C/D est' && (allEpaEstimated || qualifier) ? undefined : field.qualifier,
     }
     return `${escapeHtml(label)}: ${formatValue(valueField)}${qualifier}`
@@ -425,16 +429,16 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], interiorSound:
   const epaHeading = allEpaEstimated
     ? '<strong>EPA FUEL ECONOMY (<em>C/D</em> EST)</strong>'
     : '<strong>EPA FUEL ECONOMY</strong>'
+  const spacer = vehicle.blankLineBeforeEpa === true && tested.length && epa.length ? '<p><br>\n</p>' : ''
+  const epaSection = richHeadingParagraph(epaHeading, epaLines)
   if (interiorSound.length) {
     const lines = ['<strong>Interior Sound</strong>', ...interiorSound.map((field) => row(field))]
-    if (tested.length) lines.push(fuelHeading, ...tested.map((field) => row(field)))
-    if (epa.length) lines.push(epaHeading, ...epaLines)
-    return `<p>${lines.join('<br>\n')}</p>`
+    if (tested.length) lines.push(fuelHeading, ...testedLines)
+    if (epa.length && !spacer) lines.push(epaHeading, ...epaLines)
+    const soundAndEconomy = `<p>${lines.join('<br>\n')}</p>`
+    return spacer ? [soundAndEconomy, spacer, epaSection].join('\n') : soundAndEconomy
   }
-  const epaSection = allEpaEstimated
-    ? richHeadingParagraph(epaHeading, epaLines)
-    : paragraph('EPA FUEL ECONOMY', epaLines)
-  return [richHeadingParagraph(fuelHeading, tested.map((field) => row(field))), epaSection]
+  return [richHeadingParagraph(fuelHeading, testedLines), spacer, epaSection]
     .filter(Boolean)
     .join('\n')
 }

@@ -1,4 +1,12 @@
-import type { SectionKey, SpecField } from '../types/vehicle'
+import type { SectionKey, SpecField, Vehicle } from '../types/vehicle'
+
+export const fuelEconomyUnit = (vehicle: Vehicle) =>
+  vehicle.powertrainVariants.length > 0 && vehicle.powertrainVariants.every((variant) => variant.type === 'electric')
+    ? 'MPGe'
+    : 'mpg'
+
+export const isMeasuredEconomyField = (id: string) =>
+  id === 'observed-fuel-economy' || id === 'highway-driving'
 
 export interface FieldDefinition {
   id: string

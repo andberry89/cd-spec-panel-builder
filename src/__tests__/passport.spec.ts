@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
+import { formControl } from './formControl'
 import App from '../App.vue'
 import passport from './fixtures/passport-long-term.html?raw'
 
@@ -8,17 +9,7 @@ it('copies the complete Long-Term Passport panel from the form', async () => {
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
   const wrapper = mount(App)
   try {
-    // Match the label caption without including the options in a select or the unit hint.
-    const byCaption = (caption: string) => {
-      const label = wrapper.findAll('label').find(({ element }) => {
-        const text = element.querySelector('span')?.firstChild?.textContent
-        return text?.trim() === caption || [...element.childNodes].some(node =>
-          node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === caption,
-        )
-      })
-      if (!label) throw new Error(`Missing form label: ${caption}`)
-      return label.get('input, select')
-    }
+    const byCaption = (caption: string) => formControl(wrapper, caption)
     await byCaption('Panel template').setValue('longTerm')
     for (const [caption, value] of Object.entries({
       Year: '2026', Make: 'Honda', Model: 'Passport TrailSport Elite',

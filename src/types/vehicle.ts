@@ -108,6 +108,7 @@ export interface PriceValue {
 }
 
 export interface Vehicle {
+  blankLineBeforeEpa?: boolean
   id: string
   identity: VehicleIdentity
   powertrainVariants: PowertrainVariant[]
