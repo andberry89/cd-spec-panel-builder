@@ -103,7 +103,11 @@ describe('generatePanelHtml', () => {
     setField(vehicle, 'testing', 'zero-hundred', '6.9')
     setField(vehicle, 'testing', 'quarter-mile', '11.0 sec @ 124 mph')
 
+    setField(vehicle, 'interiorSound', 'sound-full-throttle', '96 dBA')
+    setField(vehicle, 'fuelEconomy', 'observed-fuel-economy', '14 mpg')
+    setField(vehicle, 'fuelEconomy', 'epa-fuel-economy', '18/15/25')
     const html = generatePanelHtml([vehicle], 'testedSpecs')
+    expect(html).toContain('<p><strong>Interior Sound</strong><br>\nFull Throttle: 96 dBA<br>\n<em><strong>C/D</strong></em><strong> FUEL ECONOMY</strong><br>\nObserved: 14 mpg<br>\n<strong>EPA FUEL ECONOMY</strong><br>\nCombined/City/Highway: 18/15/25 mpg</p>')
     expect(html).toContain('Trunk Volume: 13 ft<sup>3</sup>')
     expect(html.indexOf('100 mph: 6.9 sec')).toBeLessThan(html.indexOf('1/4-Mile: 11.0 sec @ 124 mph'))
   })
@@ -129,7 +133,7 @@ describe('generatePanelHtml', () => {
     vehicle.sections.transmission.fields[0]!.value = 'direct-drive'
 
     const html = generatePanelHtml([vehicle], 'testedSpecs')
-    expect(html).toContain('Vehicle Type: front- and rear-motor, all-wheel-drive, 5-passenger, 4-door, hatchback')
+    expect(html).toContain('Vehicle Type: front- and rear-motor, all-wheel-drive, 5-passenger, 4-door hatchback')
     expect(html).toContain('Front Motor: permanent-magnet synchronous AC, 302 hp')
     expect(html).toContain('Rear Motor: permanent-magnet synchronous AC, 402 hp')
     expect(html).toContain('Battery Pack: liquid-cooled lithium-ion, 106 kWh')
@@ -210,7 +214,7 @@ describe('generatePanelHtml', () => {
     setField(vehicle, 'fuelEconomy', 'epa-fuel-economy', '26/24/28', { qualifier: 'C/D est' })
 
     const html = generatePanelHtml([vehicle], 'firstDrive')
-    expect(html).toContain('Vehicle Type: front-engine, rear- or all-wheel-drive, 5-passenger, 4-door, wagon')
+    expect(html).toContain('Vehicle Type: front-engine, rear- or all-wheel-drive, 5-passenger, 4-door wagon')
     expect(html).toContain('Base: sDrive, $71,250; xDrive, $73,550')
     expect(html).toContain('Miller-cycle 3.0-liter inline-6, 394 hp, 398 lb-ft + AC motor, 17 hp, 148 lb-ft (combined output: 394 hp, 428 lb-ft)')
     expect(html).toContain('Transmission: 8-speed automatic')

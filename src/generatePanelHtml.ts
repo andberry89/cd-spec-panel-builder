@@ -162,8 +162,8 @@ const formatVehicleType = (type: VehicleTypeSpec) => {
   else if (motors.length === 3) pieces.push(`${motors[0]}-, ${motors[1]}-, and ${motors[2]}-motor`)
   if (type.driveLayout) pieces.push(type.driveLayout === 'rear-or-all' ? 'rear- or all-wheel-drive' : `${type.driveLayout}-wheel-drive`)
   if (type.passengers) pieces.push(`${type.passengers}-passenger`)
-  if (type.doors) pieces.push(`${type.doors}-door`)
-  if (type.bodyStyles.length) pieces.push(type.bodyStyles.join(' or '))
+  const body = [type.doors && `${type.doors}-door`, type.bodyStyles.join(' or ')].filter(Boolean).join(' ')
+  if (body) pieces.push(body)
   return pieces.map(escapeHtml).join(', ')
 }
 
@@ -340,22 +340,25 @@ const renderChassis = (fields: SpecField[]) => {
 }
 
 const renderTesting = (fields: SpecField[], panelType: PanelType) => {
-  const rollout = fields.find((field) => field.id === 'rollout')
-  const results = fields.filter((field) => field.id !== 'rollout')
-  const quarterMile = results.find((field) => field.id === 'quarter-mile')
-  const trap = Number(quarterMile?.value.match(/@\s*(\d+(?:\.\d+)?)/)?.[1])
-  const quarterBeforeHundred = !Number.isFinite(trap) || trap < 100
-  const positions = new Map(results.map((field, index) => [field, index]))
-  if (panelType !== 'firstDrive') results.sort((left, right) => {
-    const position = (field: SpecField) => {
-      if (field.id === 'quarter-mile') return quarterBeforeHundred ? 2 : 3
-      if (field.id === 'zero-hundred') return quarterBeforeHundred ? 3 : 2
-      return positions.get(field) ?? 0
+  const results = fields.filter((field) => panelType !== 'firstDrive' || field.id !== 'rollout')
+  const quarterIndex = results.findIndex((field) => field.id === 'quarter-mile')
+  const hundredIndex = results.findIndex((field) => field.id === 'zero-hundred')
+  const quarter = results[quarterIndex]
+  const hundred = results[hundredIndex]
+  if (panelType !== 'firstDrive' && quarter && hundred) {
+    const trap = Number(quarter.value.match(/@\s*(\d+(?:\.\d+)?)/)?.[1])
+    const quarterFirst = !Number.isFinite(trap) || trap < 100
+    if (quarterFirst !== (quarterIndex < hundredIndex)) {
+      results[quarterIndex] = hundred
+      results[hundredIndex] = quarter
     }
-    return position(left) - position(right)
-  })
+  }
 
   const lines = results.map((field) => {
+    if (field.id === 'rollout') {
+      const rolloutValue = formatValue({ ...field, qualifier: undefined })
+      return `<em>Results above omit </em><a href="https://www.caranddriver.com/features/a30085446/acceleration-testing-procedure-change-rollout/" target="_self"><em>1-ft rollout</em></a><em> of ${rolloutValue}.</em>`
+    }
     const quarterMile = field.id === 'quarter-mile'
       ? field.value.trim().match(/^(\d+(?:\.\d+)?(?:\s*[–—-]\s*\d+(?:\.\d+)?)?)(.*)$/)
       : null
@@ -380,10 +383,6 @@ const renderTesting = (fields: SpecField[], panelType: PanelType) => {
     return row(field)
   })
 
-  if (rollout && panelType !== 'firstDrive') {
-    const rolloutValue = formatValue({ ...rollout, qualifier: undefined })
-    lines.push(`<em>Results above omit </em><a href="https://www.caranddriver.com/features/a30085446/acceleration-testing-procedure-change-rollout/" target="_self"><em>1-ft rollout</em></a><em> of ${rolloutValue}.</em>`)
-  }
   if (panelType === 'firstDrive') {
     return richHeadingParagraph(
       '<strong>PERFORMANCE (</strong><em><strong>C/D</strong></em><strong> EST)</strong>',
@@ -496,7 +495,7 @@ const renderVehicle = (
   const fuelEconomy = vehicle.sections.fuelEconomy.enabled
     ? populated(vehicle, 'fuelEconomy')
     : []
-  const combineInteriorAndFuel = interiorSound.length > 0 && fuelEconomy.length > 0
+  const combineInteriorAndFuel = panelType !== 'longTerm' && interiorSound.length > 0 && fuelEconomy.length > 0
   const sections = sectionOrder.flatMap((key) => {
     if (key === 'interiorSound' && combineInteriorAndFuel) {
       return [renderFuelEconomy(vehicle, fuelEconomy, interiorSound)]
