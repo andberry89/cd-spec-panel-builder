@@ -2,7 +2,7 @@
 import EngineForm from './EngineForm.vue'
 import type { ElectricMotor, EngineEntry, PowertrainVariant } from '../types/vehicle'
 
-const props = defineProps<{ modelValue: PowertrainVariant[] }>()
+const props = defineProps<{ modelValue: PowertrainVariant[]; singleEngineId?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [variants: PowertrainVariant[]] }>()
 
 const updateVariant = (id: string, changes: Partial<PowertrainVariant>) => {
@@ -75,8 +75,6 @@ const moveVariant = (index: number, direction: -1 | 1) => {
 }
 
 const text = (event: Event) => (event.target as HTMLInputElement).value
-const usesPowertrainEngineFormat = () => props.modelValue.length > 1
-  || props.modelValue.some((variant) => variant.type !== 'combustion')
 </script>
 
 <template>
@@ -99,7 +97,7 @@ const usesPowertrainEngineFormat = () => props.modelValue.length > 1
 
       <EngineForm v-if="variant.type !== 'electric'"
         :model-value="variant.engine"
-        :format="variant.type === 'combustion' && !usesPowertrainEngineFormat() ? 'classic' : 'powertrain'"
+        :format="variant.id === singleEngineId ? 'classic' : 'powertrain'"
         @update:model-value="updateEngine(variant, $event)"
       />
 

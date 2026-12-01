@@ -4,17 +4,7 @@ import { mount } from '@vue/test-utils'
 import App from '../App.vue'
 import { panelDraftStorageKey } from '../panelDraft'
 
-const createStorage = (): Storage => {
-  const values = new Map<string, string>()
-  return {
-    get length() { return values.size },
-    clear: () => values.clear(),
-    getItem: (key) => values.get(key) ?? null,
-    key: (index) => [...values.keys()][index] ?? null,
-    removeItem: (key) => values.delete(key),
-    setItem: (key, value) => values.set(key, String(value)),
-  }
-}
+import { createStorage } from './storage'
 
 describe('App', () => {
   let storage: Storage

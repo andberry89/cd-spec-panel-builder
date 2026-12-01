@@ -1,7 +1,7 @@
-import type { SectionKey, SpecField, Vehicle } from '../types/vehicle'
+import type { SectionKey, SpecField, PowertrainVariant } from '../types/vehicle'
 
-export const fuelEconomyUnit = (vehicle: Vehicle) =>
-  vehicle.powertrainVariants.length > 0 && vehicle.powertrainVariants.every((variant) => variant.type === 'electric')
+export const fuelEconomyUnit = (options: PowertrainVariant[]) =>
+  options.length > 0 && options.every((variant) => variant.type === 'electric')
     ? 'MPGe'
     : 'mpg'
 
