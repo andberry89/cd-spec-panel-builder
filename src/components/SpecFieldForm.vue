@@ -1,12 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { isMeasuredEconomyField } from '../data/fieldCatalog'
 import type { SpecField } from '../types/vehicle'
 import type { PanelType } from '../types/panel'
 
 const props = defineProps<{
   sectionLabel: string
   panelType: PanelType
+  economyUnit?: string
   fields: SpecField[]
 }>()
+
+const fieldRows = computed(() => props.fields.map(field => ({
+  field,
+  unit: isMeasuredEconomyField(field.id) ? props.economyUnit : field.unit,
+})))
 
 const emit = defineEmits<{
   'update:fields': [fields: SpecField[]]
@@ -35,13 +43,13 @@ const displayFieldLabel = (field: SpecField) => {
     <p v-if="fields.length === 0" class="empty-text">No fields are available in this section.</p>
 
     <div v-else class="field-list">
-      <div v-for="field in fields" :key="field.id" class="field-row">
+      <div v-for="{ field, unit } in fieldRows" :key="field.id" class="field-row">
         <label>
-          <span>{{ displayFieldLabel(field) }}<small v-if="field.unit"> · {{ field.unit }}</small></span>
+          <span>{{ displayFieldLabel(field) }}<small v-if="unit"> · {{ unit }}</small></span>
           <input
             :value="field.value"
             type="text"
-            :placeholder="field.id === 'tire-size' ? 'Front / rear (separate with  /  )' : field.unit ? `Enter value (${field.unit})` : 'Enter value'"
+            :placeholder="field.id === 'tire-size' ? 'Front / rear (separate with  /  )' : unit ? `Enter value (${unit})` : 'Enter value'"
             @input="
               updateField(field.id, {
                 value: ($event.target as HTMLInputElement).value,
@@ -85,6 +93,16 @@ const displayFieldLabel = (field: SpecField) => {
                 @change="updateQualifier(field.id, 'gov ltd')"
               />
               <span>gov ltd</span>
+            </label>
+            <label v-if="field.id === 'top-speed' && panelType !== 'firstDrive'" class="qualifier-option">
+              <input
+                :name="`qualifier-${field.id}`"
+                type="radio"
+                value="mfr claim"
+                :checked="field.qualifier === 'mfr claim'"
+                @change="updateQualifier(field.id, 'mfr claim')"
+              />
+              <span>Manufacturer claim</span>
             </label>
           </div>
         </fieldset>

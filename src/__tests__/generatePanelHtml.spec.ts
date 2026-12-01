@@ -128,6 +128,8 @@ describe('generatePanelHtml', () => {
       combinedPower: '805', combinedTorque: '1372', batteryChemistry: 'lithium-ion',
       batteryCooling: 'liquid', batteryCapacity: '106', peakChargeAC: '11.0', peakChargeDC: '600',
     }]
+    setField(vehicle, 'fuelEconomy', 'observed-fuel-economy', '85')
+    setField(vehicle, 'fuelEconomy', 'highway-driving', '80 MPGe')
     setField(vehicle, 'fuelEconomy', 'epa-fuel-economy', '85–92/90–95/80–90', { qualifier: 'C/D est' })
     setField(vehicle, 'fuelEconomy', 'epa-range', '314–325', { qualifier: 'C/D est' })
     vehicle.sections.transmission.fields[0]!.value = 'direct-drive'
@@ -138,6 +140,7 @@ describe('generatePanelHtml', () => {
     expect(html).toContain('Rear Motor: permanent-magnet synchronous AC, 402 hp')
     expect(html).toContain('Battery Pack: liquid-cooled lithium-ion, 106 kWh')
     expect(html).toContain('Peak Charge Rate, AC/DC: 11.0/600 kW')
+    expect(html).toContain('Observed: 85 MPGe<br>\n75-mph Highway Driving: 80 MPGe</p>')
     expect(html).toContain('Combined/City/Highway: 85–92/90–95/80–90 MPGe')
     expect(html).toContain('Range: 314–325 mi')
     expect(html).toContain('EPA FUEL ECONOMY (<em>C/D</em> EST)')
