@@ -34,7 +34,7 @@ it('copies the complete Long-Term Passport panel from the form', async () => {
     })) {
       await byCaption(caption).setValue(value)
     }
-    await wrapper.get('input[name="qualifier-top-speed"][value="gov ltd"]').setValue(true)
+    await wrapper.get('input[name="qualifier-vehicle-one-top-speed"][value="gov ltd"]').setValue(true)
     await wrapper.get('button.copy-button').trigger('click')
     // The published Passport omits the usual comma between engine layout and block material.
     const expected = passport.trimEnd().replace('V-6 aluminum block', 'V-6, aluminum block')

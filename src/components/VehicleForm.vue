@@ -160,6 +160,7 @@ const displaySectionLabel = (key: SectionKey) => {
           />
           <SpecFieldForm
             v-else
+            :vehicle-id="modelValue.id"
             :section-label="displaySectionLabel(sectionKey)"
             :panel-type="panelType"
             :fields="visibleFields(sectionKey)"

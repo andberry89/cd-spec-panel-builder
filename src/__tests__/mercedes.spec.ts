@@ -40,7 +40,7 @@ it('copies the complete Mercedes electric panel and restores its grouped motors'
     await formControl(rear!, 'Motor type').setValue('permanent-magnet synchronous AC')
     await formControl(rear!, 'Power (hp)').setValue('402 or 469')
     for (const field of ['curb-weight', 'epa-fuel-economy', 'epa-range']) {
-      await wrapper.get(`input[name="qualifier-${field}"][value="C/D est"]`).setValue(true)
+      await wrapper.get(`input[name="qualifier-vehicle-one-${field}"][value="C/D est"]`).setValue(true)
     }
     await wrapper.get('button.copy-button').trigger('click')
     expect(writeText).toHaveBeenLastCalledWith(reference.trimEnd())

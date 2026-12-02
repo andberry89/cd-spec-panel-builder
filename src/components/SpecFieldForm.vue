@@ -5,6 +5,7 @@ import type { SpecField } from '../types/vehicle'
 import type { PanelType } from '../types/panel'
 
 const props = defineProps<{
+  vehicleId: string
   sectionLabel: string
   panelType: PanelType
   economyUnit?: string
@@ -30,6 +31,8 @@ const updateField = (fieldId: string, changes: Partial<SpecField>) => {
 const updateQualifier = (fieldId: string, qualifier: string | undefined) => {
   updateField(fieldId, { qualifier })
 }
+
+const manufacturerClaim = "mfr's claim"
 
 const displayFieldLabel = (field: SpecField) => {
   if (field.id === 'base-price' && props.panelType === 'testedSpecs') return 'Base/As Tested'
@@ -64,7 +67,7 @@ const displayFieldLabel = (field: SpecField) => {
           <div class="qualifier-options" role="radiogroup" :aria-label="`Qualifier for ${displayFieldLabel(field)}`">
             <label class="qualifier-option">
               <input
-                :name="`qualifier-${field.id}`"
+                :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
                 value=""
                 :checked="!field.qualifier"
@@ -75,7 +78,7 @@ const displayFieldLabel = (field: SpecField) => {
 
             <label class="qualifier-option">
               <input
-                :name="`qualifier-${field.id}`"
+                :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
                 value="C/D est"
                 :checked="field.qualifier === 'C/D est'"
@@ -86,7 +89,7 @@ const displayFieldLabel = (field: SpecField) => {
 
             <label class="qualifier-option">
               <input
-                :name="`qualifier-${field.id}`"
+                :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
                 value="gov ltd"
                 :checked="field.qualifier === 'gov ltd'"
@@ -96,13 +99,23 @@ const displayFieldLabel = (field: SpecField) => {
             </label>
             <label v-if="field.id === 'top-speed' && panelType !== 'firstDrive'" class="qualifier-option">
               <input
-                :name="`qualifier-${field.id}`"
+                :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
                 value="mfr claim"
                 :checked="field.qualifier === 'mfr claim'"
                 @change="updateQualifier(field.id, 'mfr claim')"
               />
               <span>Manufacturer claim</span>
+            </label>
+            <label v-if="field.id === 'top-speed' && panelType !== 'firstDrive'" class="qualifier-option">
+              <input
+                :name="`qualifier-${vehicleId}-${field.id}`"
+                type="radio"
+                value="mfr's claim"
+                :checked="field.qualifier === manufacturerClaim"
+                @change="updateQualifier(field.id, manufacturerClaim)"
+              />
+              <span>mfr's claim</span>
             </label>
           </div>
         </fieldset>
