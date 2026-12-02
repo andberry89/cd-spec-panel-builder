@@ -46,6 +46,7 @@ export const fieldCatalog: Record<SectionKey, FieldDefinition[]> = {
     { id: 'height', label: 'Height', unit: 'in' },
     { id: 'passenger-volume', label: 'Passenger Volume', unit: 'ft³' },
     { id: 'cargo-volume', label: 'Cargo Volume', unit: 'ft³' },
+    { id: 'front-trunk-volume', label: 'Front Trunk Volume', unit: 'ft³' },
     { id: 'curb-weight', label: 'Curb Weight', unit: 'lb' },
   ],
   testing: [

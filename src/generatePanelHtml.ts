@@ -186,7 +186,7 @@ const renderPrice = (vehicle: Vehicle, fields: SpecField[], panelType: PanelType
       .filter((price) => price.amount?.trim())
     const allEstimated = prices.length > 0 && prices.every((price) => price.estimated)
     const lines = prices.map((price) => {
-      const qualifier = price.estimated && !allEstimated ? ' <em>(C/D est)</em>' : ''
+      const qualifier = price.estimated && !allEstimated ? ' (<em>C/D</em> est)' : ''
       return `${price.label ? `${escapeHtml(price.label)}, ` : ''}${formatPrice(price.amount)}${qualifier}`
     })
     const priceLines = lines.length ? [`Base: ${lines.join('; ')}`] : []
@@ -261,12 +261,13 @@ const formatPowertrainVariant = (variant: PowertrainVariant): string[] => {
     const motors = variant.motors.slice(0, variant.motorCount)
     const lines = motors.map((motor, index) => {
       const output = [
-        motor.type ? escapeHtml(motor.type) : '',
-        motor.power.trim() ? `${escapeHtml(motor.power.trim())} hp` : '',
-        motor.torque.trim() ? `${escapeHtml(motor.torque.trim())} lb-ft` : '',
+        motor.type ? `${motor.count === 2 ? '2 ' : ''}${escapeHtml(motor.type)}` : '',
+        motor.power.trim() ? `${escapeHtml(motor.power.trim())} hp${motor.count === 2 ? ' each' : ''}` : '',
+        motor.torque.trim() ? `${escapeHtml(motor.torque.trim())} lb-ft${motor.count === 2 ? ' each' : ''}` : '',
       ].filter(Boolean)
       if (!output.length) return ''
-      const label = variant.motorCount === 1 ? 'Motor' : index === 0 ? 'Front Motor' : 'Rear Motor'
+      const location = variant.motorCount === 1 ? '' : index === 0 ? 'Front ' : 'Rear '
+      const label = `${location}Motor${motor.count === 2 ? 's' : ''}`
       return `${label}: ${output.join(', ')}`
     }).filter(Boolean)
     if (variant.combinedPower.trim()) lines.push(`Combined Power: ${escapeHtml(variant.combinedPower.trim())} hp`)

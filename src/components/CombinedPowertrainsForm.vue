@@ -123,6 +123,13 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
           <fieldset v-for="motorIndex in variant.motorCount" :key="motorIndex" class="motor-entry">
             <legend>{{ variant.motorCount === 1 ? 'Electric motor' : `Motor ${motorIndex}` }}</legend>
             <div class="variant-grid">
+              <label v-if="variant.type === 'electric' && variant.motorCount === 2">
+                Motors in this group
+                <select :value="variant.motors[motorIndex - 1]?.count ?? 1" @change="updateMotor(variant, motorIndex - 1, 'count', Number(text($event)) as 1 | 2)">
+                  <option :value="1">1</option>
+                  <option :value="2">2</option>
+                </select>
+              </label>
               <label v-if="variant.type === 'electric'">
                 Motor type
                 <select :value="variant.motors[motorIndex - 1]?.type" @change="updateMotor(variant, motorIndex - 1, 'type', text($event) as ElectricMotor['type'])">

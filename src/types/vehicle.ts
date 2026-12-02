@@ -56,6 +56,7 @@ export type ElectricMotorType =
   | 'DC'
 
 export interface ElectricMotor {
+  count?: 1 | 2
   type: ElectricMotorType
   power: string
   torque: string

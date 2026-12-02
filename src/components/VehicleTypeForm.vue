@@ -84,8 +84,7 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
       Passengers
       <input
         :value="modelValue.passengers"
-        type="number"
-        min="1"
+        type="text"
         placeholder="5"
         @input="update({ passengers: ($event.target as HTMLInputElement).value })"
       />

@@ -64,7 +64,8 @@ const isPowertrainVariant = (value: unknown) =>
   Array.isArray(value.motors) &&
   value.motors.length === 2 &&
   value.motors.every((motor) =>
-    isRecord(motor) && isString(motor.type) && isString(motor.power) && isString(motor.torque),
+    isRecord(motor) && isString(motor.type) && isString(motor.power) && isString(motor.torque) &&
+    (motor.count === undefined || motor.count === 1 || motor.count === 2),
   ) &&
   (value.motorCount === 1 || value.motorCount === 2) &&
   isString(value.motorCurrent) &&
@@ -153,6 +154,12 @@ export const loadPanelDraft = (): LoadedPanelDraft | null => {
     ) return null
     const panel = draft.panel
     for (const vehicle of [panel.vehicleOne, panel.vehicleTwo].filter((item) => item !== undefined)) {
+      const dimensions = vehicle.sections.dimensions.fields
+      if (!dimensions.some((field) => field.id === 'front-trunk-volume')) {
+        const frontTrunk = createEmptyFields('dimensions').find((field) => field.id === 'front-trunk-volume')
+        const curbWeightIndex = dimensions.findIndex((field) => field.id === 'curb-weight')
+        if (frontTrunk) dimensions.splice(curbWeightIndex < 0 ? dimensions.length : curbWeightIndex, 0, frontTrunk)
+      }
       vehicle.sections.warranty ??= { enabled: true, fields: createEmptyFields('warranty') }
     }
     return {
