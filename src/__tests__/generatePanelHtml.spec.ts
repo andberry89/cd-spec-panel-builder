@@ -224,7 +224,7 @@ describe('generatePanelHtml', () => {
     expect(html).toContain('Cargo Volume, Behind F/R: 68/27 ft<sup>3</sup>')
     expect(html.indexOf('60 mph: 4.7–4.8 sec')).toBeLessThan(html.indexOf('100 mph: 11.2–11.3 sec'))
     expect(html.indexOf('100 mph: 11.2–11.3 sec')).toBeLessThan(html.indexOf('1/4-Mile: 13.3–13.4 sec'))
-    expect(html).toContain('EPA FUEL ECONOMY (<em>C/D</em> EST)')
+    expect(html).toContain('EPA FUEL ECONOMY (</strong><em><strong>C/D</strong></em><strong> EST)')
   })
 
   it('matches Long-Term price, engine, tire, test, economy, and warranty formatting', () => {
