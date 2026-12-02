@@ -30,7 +30,8 @@ const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(isString)
 
 const isField = (value: unknown) =>
-  isRecord(value) && isString(value.id) && isString(value.label) && isString(value.value)
+  isRecord(value) && isString(value.id) && isString(value.label) && isString(value.value) &&
+  (value.linkSone === undefined || typeof value.linkSone === 'boolean')
 
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
 

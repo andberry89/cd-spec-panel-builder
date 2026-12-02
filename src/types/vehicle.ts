@@ -15,6 +15,7 @@ export interface SpecField {
   value: string
   unit?: string
   qualifier?: string
+  linkSone?: boolean
 }
 
 export interface VehicleSection {
