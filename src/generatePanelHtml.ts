@@ -378,7 +378,9 @@ const renderTesting = (fields: SpecField[], panelType: PanelType) => {
       return `${escapeHtml(field.label)}: ${value}`
     }
     if (field.id === 'top-speed' && field.qualifier) {
-      const qualifier = field.qualifier === 'C/D est' ? ' (<em>C/D</em> est)' : ` (${escapeHtml(field.qualifier)})`
+      const qualifier = field.qualifier === 'C/D est'
+        ? ' (<em>C/D</em> est)'
+        : field.qualifier === "mfr's claim" ? " (mfr's claim)" : ` (${escapeHtml(field.qualifier)})`
       const unit = field.unit && !field.value.trim().endsWith(field.unit) ? ` ${formatUnit(field.unit)}` : ''
       return `${escapeHtml(field.label)}${qualifier}: ${escapeHtml(field.value.trim())}${unit}`
     }

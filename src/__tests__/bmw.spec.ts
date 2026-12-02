@@ -34,7 +34,7 @@ it('copies the complete BMW X5 First Drive panel from the form', async () => {
     await formControl(motor, 'Power (hp)').setValue('17')
     await formControl(motor, 'Torque (lb-ft)').setValue('148')
     for (const field of ['curb-weight', 'epa-fuel-economy']) {
-      await wrapper.get(`input[name="qualifier-${field}"][value="C/D est"]`).setValue(true)
+      await wrapper.get(`input[name="qualifier-vehicle-one-${field}"][value="C/D est"]`).setValue(true)
     }
     await wrapper.get('button.copy-button').trigger('click')
     expect(writeText).toHaveBeenCalledWith(bmw.trimEnd())
