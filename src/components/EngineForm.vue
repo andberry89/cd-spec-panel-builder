@@ -129,7 +129,7 @@ const usesLiterFormat = () => props.format === 'powertrain'
 
       <fieldset class="descriptor-options">
         <legend>Engine type (optional)</legend>
-        <label v-for="descriptor in ['diesel', 'Atkinson/Miller-cycle', 'CNG', 'hydrogen']" :key="descriptor" class="check-option">
+        <label v-for="descriptor in ['diesel', 'Atkinson/Miller-cycle', 'Miller-cycle', 'CNG', 'hydrogen']" :key="descriptor" class="check-option">
           <input
             type="checkbox"
             :checked="modelValue.descriptors.includes(descriptor)"

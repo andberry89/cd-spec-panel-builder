@@ -397,7 +397,7 @@ const renderTesting = (fields: SpecField[], panelType: PanelType) => {
   return richHeadingParagraph(heading, lines)
 }
 
-const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], interiorSound: SpecField[] = []) => {
+const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], panelType: PanelType, interiorSound: SpecField[] = []) => {
   const epaIds = ['epa-fuel-economy', 'epa-electricity', 'epa-range']
   const tested = fields.filter((field) => !epaIds.includes(field.id))
   const epa = fields.filter((field) => epaIds.includes(field.id))
@@ -427,8 +427,11 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], interiorSound:
     }
     return `${escapeHtml(label)}: ${formatValue(valueField)}${qualifier}`
   })
+  const estimatedHeading = panelType === 'firstDrive'
+    ? '<strong>EPA FUEL ECONOMY (</strong><em><strong>C/D</strong></em><strong> EST)</strong>'
+    : '<strong>EPA FUEL ECONOMY (<em>C/D</em> EST)</strong>'
   const epaHeading = allEpaEstimated
-    ? '<strong>EPA FUEL ECONOMY (<em>C/D</em> EST)</strong>'
+    ? estimatedHeading
     : '<strong>EPA FUEL ECONOMY</strong>'
   const spacer = vehicle.blankLineBeforeEpa === true && tested.length && epa.length ? '<p><br>\n</p>' : ''
   const epaSection = richHeadingParagraph(epaHeading, epaLines)
@@ -471,7 +474,7 @@ const renderSection = (vehicle: Vehicle, key: SectionKey, panelType: PanelType) 
     const relevantFields = isCombustionOnly
       ? fields.filter((field) => field.id !== 'epa-electricity')
       : fields
-    return renderFuelEconomy(vehicle, relevantFields)
+    return renderFuelEconomy(vehicle, relevantFields, panelType)
   }
   if (key === 'warranty') {
     return paragraph('WARRANTY', fields.map((field) => `${escapeHtml(field.value.trim())} ${escapeHtml(field.label.toLowerCase())}`))
@@ -503,7 +506,7 @@ const renderVehicle = (
   const combineInteriorAndFuel = panelType !== 'longTerm' && interiorSound.length > 0 && fuelEconomy.length > 0
   const sections = sectionOrder.flatMap((key) => {
     if (key === 'interiorSound' && combineInteriorAndFuel) {
-      return [renderFuelEconomy(vehicle, fuelEconomy, interiorSound)]
+      return [renderFuelEconomy(vehicle, fuelEconomy, panelType, interiorSound)]
     }
     if (key === 'fuelEconomy' && combineInteriorAndFuel) return []
     return [renderSection(vehicle, key, panelType)]
