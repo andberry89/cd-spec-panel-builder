@@ -61,6 +61,11 @@ const displayFieldLabel = (field: SpecField) => {
           />
         </label>
 
+        <label v-if="field.id === 'sound-cruising'" class="sone-link-option">
+          <input type="checkbox" :checked="field.linkSone === true"
+            @change="updateField(field.id, { linkSone: ($event.target as HTMLInputElement).checked })" />
+          Link sone to C/D explanation
+        </label>
         <fieldset class="qualifier-control">
           <legend class="qualifier-label">Qualifier for {{ displayFieldLabel(field) }}</legend>
 
@@ -125,6 +130,9 @@ const displayFieldLabel = (field: SpecField) => {
 </template>
 
 <style scoped>
+.sone-link-option { grid-column: 1 / -1; display: flex; gap: 0.5rem; }
+.sone-link-option input { width: auto; min-height: auto; }
+
 .field-editor {
   display: grid;
   gap: 0.5rem;

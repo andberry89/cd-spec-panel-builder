@@ -72,7 +72,13 @@ const outputLabel = (field: SpecField, vehicle?: Vehicle) => {
   return field.label
 }
 
-const row = (field: SpecField, vehicle?: Vehicle) => `${escapeHtml(outputLabel(field, vehicle))}: ${formatValue(field)}`
+const row = (field: SpecField, vehicle?: Vehicle) => {
+  let value = formatValue(field)
+  if (field.id === 'sound-cruising' && field.linkSone) {
+    value = value.replace(/\bsone\b/i, '<a href="https://www.caranddriver.com/features/a69838905/measuring-vehicle-interior-noise-sones/" target="_self">$&</a>')
+  }
+  return `${escapeHtml(outputLabel(field, vehicle))}: ${value}`
+}
 
 const joinWithAnd = (items: string[]) => {
   if (items.length < 2) return items[0] ?? ''
