@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import VehicleForm from './components/VehicleForm.vue'
 import type { Panel } from './types/panel'
 import type { ElectricMotor, EngineEntry, PowertrainVariant, SectionKey, Vehicle, VehicleSection, VehicleTypeSpec } from './types/vehicle'
@@ -134,7 +134,9 @@ const generatedHtml = computed(() =>
     panel.value.testingExplainedEnabled,
   ),
 )
-const copied = ref(false)
+const copyStatus = ref<'idle' | 'success' | 'error'>('idle')
+let copyRequest = 0
+let copyStatusTimeout: number | undefined
 const htmlSource = ref(loadedDraft?.htmlOverride ?? generatedHtml.value)
 const hasManualHtml = ref(Boolean(loadedDraft?.htmlOverride && loadedDraft.htmlOverride !== generatedHtml.value))
 const previewDocument = computed(() => `<!doctype html>
@@ -183,10 +185,26 @@ const validationMessages = computed(() => {
 })
 
 const copyHtml = async () => {
-  await navigator.clipboard.writeText(htmlSource.value)
-  copied.value = true
-  window.setTimeout(() => (copied.value = false), 1800)
+  const request = ++copyRequest
+  if (copyStatusTimeout !== undefined) window.clearTimeout(copyStatusTimeout)
+  copyStatus.value = 'idle'
+  try {
+    await navigator.clipboard.writeText(htmlSource.value)
+    if (request !== copyRequest) return
+    copyStatus.value = 'success'
+    copyStatusTimeout = window.setTimeout(() => {
+      copyStatus.value = 'idle'
+      copyStatusTimeout = undefined
+    }, 1800)
+  } catch {
+    if (request === copyRequest) copyStatus.value = 'error'
+  }
 }
+
+onUnmounted(() => {
+  copyRequest++
+  if (copyStatusTimeout !== undefined) window.clearTimeout(copyStatusTimeout)
+})
 
 const updateHtmlSource = (event: Event) => {
   const nextHtml = (event.target as HTMLTextAreaElement).value
@@ -276,10 +294,10 @@ const removeVehicleTwo = () => {
           </div>
 
           <button type="button" class="copy-button" :disabled="!htmlSource.trim()" @click="copyHtml">
-            {{ copied ? 'Copied' : 'Copy HTML' }}
+            {{ copyStatus === 'success' ? 'Copied' : 'Copy HTML' }}
           </button>
-          <span class="visually-hidden" role="status" aria-live="polite">
-            {{ copied ? 'HTML copied to clipboard.' : '' }}
+          <span class="copy-status" role="status" aria-live="polite">
+            {{ copyStatus === 'success' ? 'HTML copied to clipboard.' : copyStatus === 'error' ? 'Copy failed. Select and copy the HTML below.' : '' }}
           </span>
         </div>
 
@@ -503,6 +521,11 @@ h2 {
   border-color: #315443;
   background: #315443;
   color: #fff;
+}
+
+.copy-status {
+  color: #55574f;
+  font-size: 0.85rem;
 }
 
 .copy-button:disabled {

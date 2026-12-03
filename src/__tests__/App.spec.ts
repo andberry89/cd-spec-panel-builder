@@ -106,6 +106,41 @@ describe('App', () => {
     wrapper.unmount()
   })
 
+  it('shows a persistent copy error and allows a successful retry', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error('denied'))
+      .mockResolvedValueOnce(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    const wrapper = mount(App)
+    try {
+      const button = wrapper.get('button.copy-button')
+      const status = wrapper.get('.copy-status')
+      await button.trigger('click')
+      await vi.waitFor(() => expect(status.text()).toBe('Copy failed. Select and copy the HTML below.'))
+      expect(button.text()).toBe('Copy HTML')
+      expect(wrapper.find('textarea[aria-label="Editable specifications HTML"]').exists()).toBe(true)
+      await button.trigger('click')
+      await vi.waitFor(() => expect(status.text()).toBe('HTML copied to clipboard.'))
+      expect(button.text()).toBe('Copied')
+      expect(writeText).toHaveBeenCalledTimes(2)
+    } finally {
+      wrapper.unmount()
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
+  })
+
+  it('shows the copy error when the clipboard API is unavailable', async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    const wrapper = mount(App)
+    try {
+      await wrapper.get('button.copy-button').trigger('click')
+      expect(wrapper.get('.copy-status').text()).toBe('Copy failed. Select and copy the HTML below.')
+    } finally {
+      wrapper.unmount()
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
+  })
+
   it('copies the edited HTML and restores manual source edits from the saved draft', async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
