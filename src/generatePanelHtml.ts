@@ -374,6 +374,13 @@ const renderTesting = (fields: SpecField[], panelType: PanelType) => {
     const quarterMileValue = quarterMile
       ? `${escapeHtml(quarterMile[1] ?? '')} sec${quarterMile[2]?.trim().replace(/^sec(?:ond)?s?/i, '') ? ` ${escapeHtml(quarterMile[2].trim().replace(/^sec(?:ond)?s?/i, '').trim())}` : ''}`
       : ''
+    if (field.id === 'top-speed' && field.qualifier) {
+      const qualifier = field.qualifier === 'C/D est'
+        ? ' (<em>C/D</em> est)'
+        : field.qualifier === "mfr's claim" ? ' (mfr claim)' : ` (${escapeHtml(field.qualifier)})`
+      const unit = field.unit && !field.value.trim().endsWith(field.unit) ? ` ${formatUnit(field.unit)}` : ''
+      return `${escapeHtml(field.label)}${qualifier}: ${escapeHtml(field.value.trim())}${unit}`
+    }
     if (panelType === 'firstDrive') {
       let value = escapeHtml(field.value.trim())
       if (quarterMile) {
@@ -382,13 +389,6 @@ const renderTesting = (fields: SpecField[], panelType: PanelType) => {
         value += ` ${escapeHtml(field.unit)}`
       }
       return `${escapeHtml(field.label)}: ${value}`
-    }
-    if (field.id === 'top-speed' && field.qualifier) {
-      const qualifier = field.qualifier === 'C/D est'
-        ? ' (<em>C/D</em> est)'
-        : field.qualifier === "mfr's claim" ? " (mfr's claim)" : ` (${escapeHtml(field.qualifier)})`
-      const unit = field.unit && !field.value.trim().endsWith(field.unit) ? ` ${formatUnit(field.unit)}` : ''
-      return `${escapeHtml(field.label)}${qualifier}: ${escapeHtml(field.value.trim())}${unit}`
     }
     if (quarterMile) return `${escapeHtml(field.label)}: ${quarterMileValue}`
     return row(field)

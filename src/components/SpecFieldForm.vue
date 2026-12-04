@@ -32,8 +32,6 @@ const updateQualifier = (fieldId: string, qualifier: string | undefined) => {
   updateField(fieldId, { qualifier })
 }
 
-const manufacturerClaim = "mfr's claim"
-
 const displayFieldLabel = (field: SpecField) => {
   if (field.id === 'base-price' && props.panelType === 'testedSpecs') return 'Base/As Tested'
   if (field.id === 'base-price') return 'Base'
@@ -92,7 +90,7 @@ const displayFieldLabel = (field: SpecField) => {
               <span><em>C/D</em> est</span>
             </label>
 
-            <label class="qualifier-option">
+            <label v-if="field.id === 'top-speed'" class="qualifier-option">
               <input
                 :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
@@ -102,7 +100,7 @@ const displayFieldLabel = (field: SpecField) => {
               />
               <span>gov ltd</span>
             </label>
-            <label v-if="field.id === 'top-speed' && panelType !== 'firstDrive'" class="qualifier-option">
+            <label v-if="field.id === 'top-speed'" class="qualifier-option">
               <input
                 :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
@@ -110,19 +108,22 @@ const displayFieldLabel = (field: SpecField) => {
                 :checked="field.qualifier === 'mfr claim'"
                 @change="updateQualifier(field.id, 'mfr claim')"
               />
-              <span>Manufacturer claim</span>
+              <span>mfr claim</span>
             </label>
-            <label v-if="field.id === 'top-speed' && panelType !== 'firstDrive'" class="qualifier-option">
+            <label v-if="field.id === 'top-speed'" class="qualifier-option">
               <input
                 :name="`qualifier-${vehicleId}-${field.id}`"
                 type="radio"
-                value="mfr's claim"
-                :checked="field.qualifier === manufacturerClaim"
-                @change="updateQualifier(field.id, manufacturerClaim)"
+                value="redline ltd"
+                :checked="field.qualifier === 'redline ltd'"
+                @change="updateQualifier(field.id, 'redline ltd')"
               />
-              <span>mfr's claim</span>
+              <span>redline ltd</span>
             </label>
           </div>
+          <span v-if="field.id !== 'top-speed' && field.qualifier === 'gov ltd'" class="legacy-qualifier">
+            Saved qualifier: gov ltd. Select None to remove it.
+          </span>
         </fieldset>
       </div>
     </div>
@@ -134,6 +135,7 @@ const displayFieldLabel = (field: SpecField) => {
 .sone-link-option input { width: auto; min-height: auto; }
 
 .field-editor {
+  container-type: inline-size;
   display: grid;
   gap: 0.5rem;
 }
@@ -145,7 +147,7 @@ const displayFieldLabel = (field: SpecField) => {
 
 .field-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 21.5rem;
   min-width: 0;
   align-items: center;
   gap: 0.8rem;
@@ -155,7 +157,7 @@ const displayFieldLabel = (field: SpecField) => {
 
 label {
   display: grid;
-  grid-template-columns: minmax(115px, 0.7fr) minmax(130px, 1fr);
+  grid-template-columns: 15rem minmax(0, 1fr);
   min-width: 0;
   align-items: center;
   gap: 0.75rem;
@@ -227,17 +229,17 @@ input {
   accent-color: #315443;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 720px) {
   .field-row {
     grid-template-columns: 1fr;
   }
 
   label {
-    grid-template-columns: 105px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   }
 
   .qualifier-control {
-    padding-left: 105px;
+    padding-left: min(15rem, 40%);
   }
 
 }

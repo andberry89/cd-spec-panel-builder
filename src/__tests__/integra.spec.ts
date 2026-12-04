@@ -30,7 +30,7 @@ it('copies the complete Tested Specs Integra panel from the form', async () => {
       Height: '55.4', 'Passenger Volume': '54/43', 'Cargo Volume': '24', 'Curb Weight': '3212',
       '60 mph': '5.1', '100 mph': '12.3', '1/4-Mile': '13.7 @ 105 mph', '130 mph': '22.8',
       '1-ft rollout': '0.3', 'Rolling Start, 5–60 mph': '6.0', 'Top Gear, 30–50 mph': '10.7',
-      'Top Gear, 50–70 mph': '6.9', 'Top Speed': '167', 'Manufacturer claim': true,
+      'Top Gear, 50–70 mph': '6.9', 'Top Speed': '167', 'mfr claim': true,
       'Braking, 70–0 mph': '153', 'Braking, 100–0 mph': '305', 'Roadholding, 300-ft Skidpad': '1.02',
       Observed: '23', '75-mph Highway Driving': '31', '75-mph Highway Range': '380',
       'Combined/City/Highway': '24/21/28', 'Blank line between C/D and EPA fuel economy': true,
