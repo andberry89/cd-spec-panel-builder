@@ -155,6 +155,8 @@ export const loadPanelDraft = (): LoadedPanelDraft | null => {
     ) return null
     const panel = draft.panel
     for (const vehicle of [panel.vehicleOne, panel.vehicleTwo].filter((item) => item !== undefined)) {
+      const topSpeed = vehicle.sections.testing.fields.find((field) => field.id === 'top-speed')
+      if (topSpeed?.qualifier === "mfr's claim") topSpeed.qualifier = 'mfr claim'
       const dimensions = vehicle.sections.dimensions.fields
       if (!dimensions.some((field) => field.id === 'front-trunk-volume')) {
         const frontTrunk = createEmptyFields('dimensions').find((field) => field.id === 'front-trunk-volume')
