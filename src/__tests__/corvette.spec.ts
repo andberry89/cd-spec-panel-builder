@@ -28,8 +28,8 @@ it('copies the complete Corvette Tested Specs panel from the form', async () => 
       '1/4-Mile': '11.0 @ 124 mph', '130 mph': '12.4', '150 mph': '18.6', '1-ft rollout': '0.2',
       'Rolling Start, 5–60 mph': '3.3', 'Top Gear, 30–50 mph': '1.9', 'Top Gear, 50–70 mph': '2.5',
       'Top Speed': '183', 'Braking, 70–0 mph': '149', 'Braking, 100–0 mph': '297',
-      'Roadholding, 300-ft Skidpad': '1.02', Idle: '53 dBA/7 sone', 'Full Throttle': '96 dBA',
-      '70-mph Cruising': '73 dBA/30 sone', Observed: '14', 'Combined/City/Highway': '18/15/25',
+      'Roadholding, 300-ft Skidpad': '1.02', 'Idle dBA': '53', 'Idle sone': '7', 'Full Throttle dBA': '96',
+      '70-mph Cruising dBA': '73', '70-mph Cruising sone': '30', Observed: '14', 'Combined/City/Highway': '18/15/25',
     })) await control(caption).setValue(value)
     await wrapper.get('input[name="qualifier-vehicle-one-top-speed"][value="C/D est"]').setValue(true)
     await wrapper.get('button.copy-button').trigger('click')

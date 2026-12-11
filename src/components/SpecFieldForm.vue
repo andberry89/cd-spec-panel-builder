@@ -45,7 +45,24 @@ const displayFieldLabel = (field: SpecField) => {
 
     <div v-else class="field-list">
       <div v-for="{ field, unit } in fieldRows" :key="field.id" class="field-row">
-        <label>
+        <div v-if="field.soundStructured" class="sound-inputs">
+          <span class="sound-name">{{ field.label }}</span>
+          <label class="sound-reading">
+            <span class="visually-hidden">{{ field.label }} dBA</span>
+            <input :value="field.value" type="text" inputmode="decimal"
+              :aria-label="`${field.label} dBA`" placeholder="dBA"
+              @input="updateField(field.id, { value: ($event.target as HTMLInputElement).value })" />
+            <small>dBA</small>
+          </label>
+          <label v-if="field.id !== 'sound-full-throttle'" class="sound-reading">
+            <span class="visually-hidden">{{ field.label }} sone</span>
+            <input :value="field.soundSone ?? ''" type="text" inputmode="decimal"
+              :aria-label="`${field.label} sone`" placeholder="sone"
+              @input="updateField(field.id, { soundSone: ($event.target as HTMLInputElement).value })" />
+            <small>sone</small>
+          </label>
+        </div>
+        <label v-else>
           <span>{{ displayFieldLabel(field) }}<small v-if="unit"> · {{ unit }}</small></span>
           <input
             :value="field.value"
@@ -59,11 +76,9 @@ const displayFieldLabel = (field: SpecField) => {
           />
         </label>
 
-        <label v-if="field.id === 'sound-cruising'" class="sone-link-option">
-          <input type="checkbox" :checked="field.linkSone === true"
-            @change="updateField(field.id, { linkSone: ($event.target as HTMLInputElement).checked })" />
-          Link sone to C/D explanation
-        </label>
+        <p v-if="sectionLabel === 'Interior Sound' && !field.soundStructured" class="legacy-sound">
+          Saved sound value could not be separated. Edit it here as text.
+        </p>
         <fieldset class="qualifier-control">
           <legend class="qualifier-label">Qualifier for {{ displayFieldLabel(field) }}</legend>
 
@@ -125,13 +140,35 @@ const displayFieldLabel = (field: SpecField) => {
             Saved qualifier: gov ltd. Select None to remove it.
           </span>
         </fieldset>
+        <label v-if="field.id === 'sound-cruising'" class="sone-link-option">
+          <input type="checkbox" :checked="field.linkSone === true"
+            @change="updateField(field.id, { linkSone: ($event.target as HTMLInputElement).checked })" />
+          Link sone to C/D explanation
+        </label>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.sone-link-option { grid-column: 1 / -1; display: flex; gap: 0.5rem; }
+.sound-inputs {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.sound-name { font-size: 0.85rem; font-weight: 550; color: #343530; }
+.sound-reading { display: flex; gap: 0.35rem; min-width: 0; }
+.sound-reading input { min-width: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.legacy-sound { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; }
+.sone-link-option {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+  padding-left: 15.75rem;
+}
 .sone-link-option input { width: auto; min-height: auto; }
 
 .field-editor {
@@ -234,12 +271,20 @@ input {
     grid-template-columns: 1fr;
   }
 
+  .sound-inputs {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
   label {
     grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   }
 
   .qualifier-control {
     padding-left: min(15rem, 40%);
+  }
+
+  .sone-link-option {
+    padding-left: min(15.75rem, 40%);
   }
 
 }

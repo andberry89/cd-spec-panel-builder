@@ -96,5 +96,6 @@ export const createEmptyFields = (sectionKey: SectionKey): SpecField[] =>
     id,
     label,
     value: '',
+    ...(sectionKey === 'interiorSound' ? { soundStructured: true } : {}),
     ...(unit ? { unit } : {}),
   }))

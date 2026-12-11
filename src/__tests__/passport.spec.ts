@@ -26,7 +26,7 @@ it('copies the complete Long-Term Passport panel from the form', async () => {
       '60 mph': '7.1', '1/4-Mile': '15.6 @ 90 mph', '100 mph': '19.9', '1-ft rollout': '0.4',
       'Rolling Start, 5–60 mph': '7.4', 'Top Gear, 30–50 mph': '4.1', 'Top Gear, 50–70 mph': '5.5',
       'Top Speed': '110', 'Braking, 70–0 mph': '177', 'Roadholding, 300-ft Skidpad': '0.84',
-      Idle: '41 dBA/3 sone', 'Full Throttle': '78 dBA', '70-mph Cruising': '67 dBA/22 sone',
+      'Idle dBA': '41', 'Idle sone': '3', 'Full Throttle dBA': '78', '70-mph Cruising dBA': '67', '70-mph Cruising sone': '22',
       Observed: '19 mpg', 'Combined/City/Highway': '20/18/23',
       'Bumper to bumper': '3 years/36,000 miles', Powertrain: '5 years/60,000 miles',
       'Corrosion protection': '5 years/unlimited miles', 'Roadside assistance': '3 years/36,000 miles',
