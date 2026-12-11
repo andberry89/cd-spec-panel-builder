@@ -31,7 +31,9 @@ const isStringArray = (value: unknown): value is string[] =>
 
 const isField = (value: unknown) =>
   isRecord(value) && isString(value.id) && isString(value.label) && isString(value.value) &&
-  (value.linkSone === undefined || typeof value.linkSone === 'boolean')
+  (value.linkSone === undefined || typeof value.linkSone === 'boolean') &&
+  (value.soundStructured === undefined || typeof value.soundStructured === 'boolean') &&
+  (value.soundSone === undefined || isString(value.soundSone))
 
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
 
@@ -157,6 +159,19 @@ export const loadPanelDraft = (): LoadedPanelDraft | null => {
     for (const vehicle of [panel.vehicleOne, panel.vehicleTwo].filter((item) => item !== undefined)) {
       const topSpeed = vehicle.sections.testing.fields.find((field) => field.id === 'top-speed')
       if (topSpeed?.qualifier === "mfr's claim") topSpeed.qualifier = 'mfr claim'
+      for (const field of vehicle.sections.interiorSound.fields) {
+        if (field.soundStructured !== undefined) continue
+        const isFullThrottle = field.id === 'sound-full-throttle'
+        const pattern = isFullThrottle
+          ? /^(\d+(?:\.\d+)?)\s*(?:dBA)?$/i
+          : /^(\d+(?:\.\d+)?)\s*(?:dBA)?(?:\s*\/\s*(\d+(?:\.\d+)?)\s*(?:sone)?)?$/i
+        const match = field.value.trim().match(pattern)
+        if (!field.value.trim() || match) {
+          field.value = match?.[1] ?? ''
+          if (match?.[2]) field.soundSone = match[2]
+          field.soundStructured = true
+        }
+      }
       const dimensions = vehicle.sections.dimensions.fields
       if (!dimensions.some((field) => field.id === 'front-trunk-volume')) {
         const frontTrunk = createEmptyFields('dimensions').find((field) => field.id === 'front-trunk-volume')

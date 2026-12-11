@@ -33,7 +33,7 @@ const formatUnit = (unit: string) =>
         : escapeHtml(unit)
 
 const populated = (vehicle: Vehicle, key: SectionKey) =>
-  vehicle.sections[key].fields.filter((field) => field.value.trim())
+  vehicle.sections[key].fields.filter((field) => field.value.trim() || (field.soundStructured && field.soundSone?.trim()))
 
 const formatValue = (field: SpecField) => {
   const raw = field.value.trim()
@@ -74,6 +74,16 @@ const outputLabel = (field: SpecField, vehicle?: Vehicle) => {
 
 const row = (field: SpecField, vehicle?: Vehicle) => {
   let value = formatValue(field)
+  if (field.soundStructured) {
+    const parts = [
+      field.value.trim() ? `${escapeHtml(field.value.trim())} dBA` : '',
+      field.soundSone?.trim() ? `${escapeHtml(field.soundSone.trim())} sone` : '',
+    ].filter(Boolean)
+    value = parts.join('/')
+    if (field.qualifier) {
+      value += field.qualifier === 'C/D est' ? ' (<em>C/D</em> est)' : ` (${escapeHtml(field.qualifier)})`
+    }
+  }
   if (field.id === 'sound-cruising' && field.linkSone) {
     value = value.replace(/\bsone\b/i, '<a href="https://www.caranddriver.com/features/a69838905/measuring-vehicle-interior-noise-sones/" target="_self">$&</a>')
   }

@@ -30,7 +30,7 @@ it('copies the Ranger panel and preserves the optional sone link in saved drafts
       '60 mph': '5.2', '100 mph': '14.6', '1/4-Mile': '13.9 @ 98 mph', '1-ft rollout': '0.3',
       'Rolling Start, 5–60 mph': '5.8', 'Top Gear, 30–50 mph': '3.1', 'Top Gear, 50–70 mph': '4.1',
       'Top Speed': '105', 'Braking, 70–0 mph': '223', 'Roadholding, 300-ft Skidpad': '0.68',
-      Idle: '42 dBA/3 sone', 'Full Throttle': '77 dBA', '70-mph Cruising': '67 dBA/23 sone',
+      'Idle dBA': '42', 'Idle sone': '3', 'Full Throttle dBA': '77', '70-mph Cruising dBA': '67', '70-mph Cruising sone': '23',
       'Link sone to C/D explanation': true, Observed: '14', 'Unscheduled Oil Additions': '0',
       'Combined/City/Highway': '17/16/18', 'Bumper to bumper': '3 years/36,000 miles',
       Powertrain: '5 years/60,000 miles', 'Corrosion protection': '5 years/unlimited miles',
@@ -58,7 +58,7 @@ it('copies the Ranger panel and preserves the optional sone link in saved drafts
     await formControl(wrapper, 'Link sone to C/D explanation').setValue(false)
     await wrapper.get('button.copy-button').trigger('click')
     expect(writeText.mock.lastCall?.[0]).toContain('70-mph Cruising: 67 dBA/23 sone</p>')
-    await formControl(wrapper, '70-mph Cruising').setValue('<script>sone</script>')
+    await formControl(wrapper, '70-mph Cruising dBA').setValue('<script>sone</script>')
     await formControl(wrapper, 'Link sone to C/D explanation').setValue(true)
     await wrapper.get('button.copy-button').trigger('click')
     expect(writeText.mock.lastCall?.[0]).not.toContain('<script>')

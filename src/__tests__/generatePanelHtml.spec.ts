@@ -103,7 +103,7 @@ describe('generatePanelHtml', () => {
     setField(vehicle, 'testing', 'zero-hundred', '6.9')
     setField(vehicle, 'testing', 'quarter-mile', '11.0 sec @ 124 mph')
 
-    setField(vehicle, 'interiorSound', 'sound-full-throttle', '96 dBA')
+    setField(vehicle, 'interiorSound', 'sound-full-throttle', '96')
     setField(vehicle, 'fuelEconomy', 'observed-fuel-economy', '14 mpg')
     setField(vehicle, 'fuelEconomy', 'epa-fuel-economy', '18/15/25')
     const html = generatePanelHtml([vehicle], 'testedSpecs')
