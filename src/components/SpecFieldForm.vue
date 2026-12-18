@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { isMeasuredEconomyField } from '../data/fieldCatalog'
-import type { SpecField } from '../types/vehicle'
+import { epaEconomyUnit, measuredEconomyUnit } from '../data/fieldCatalog'
+import type { PowertrainVariant, SpecField } from '../types/vehicle'
 import type { PanelType } from '../types/panel'
 
 const props = defineProps<{
   vehicleId: string
   sectionLabel: string
   panelType: PanelType
-  economyUnit?: string
+  powertrainOptions?: PowertrainVariant[]
   fields: SpecField[]
 }>()
 
 const fieldRows = computed(() => props.fields.map(field => ({
   field,
-  unit: isMeasuredEconomyField(field.id) ? props.economyUnit : field.unit,
+  unit: props.powertrainOptions && ['observed-fuel-economy', 'highway-driving'].includes(field.id)
+    ? measuredEconomyUnit(field.id, props.powertrainOptions)
+    : props.powertrainOptions && field.id === 'epa-fuel-economy'
+      ? epaEconomyUnit(props.powertrainOptions) : field.unit,
 })))
 
 const emit = defineEmits<{
@@ -140,6 +143,9 @@ const displayFieldLabel = (field: SpecField) => {
             Saved qualifier: gov ltd. Select None to remove it.
           </span>
         </fieldset>
+        <p v-if="powertrainOptions && ['observed-fuel-economy', 'highway-driving', 'epa-fuel-economy'].includes(field.id) && !unit" class="economy-unit-help">
+          Include mpg or MPGe with this value.
+        </p>
         <label v-if="field.id === 'sound-cruising'" class="sone-link-option">
           <input type="checkbox" :checked="field.linkSone === true"
             @change="updateField(field.id, { linkSone: ($event.target as HTMLInputElement).checked })" />
@@ -162,6 +168,7 @@ const displayFieldLabel = (field: SpecField) => {
 .sound-reading { display: flex; gap: 0.35rem; min-width: 0; }
 .sound-reading input { min-width: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.economy-unit-help { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; color: #55574f; }
 .legacy-sound { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; }
 .sone-link-option {
   grid-column: 1 / -1;

@@ -1,5 +1,5 @@
 import { activePowertrainOptions } from './data/powertrainOptions'
-import { fuelEconomyUnit, isMeasuredEconomyField } from './data/fieldCatalog'
+import { epaEconomyUnit, measuredEconomyUnit } from './data/fieldCatalog'
 import type { PanelType } from './types/panel'
 import type { EngineEntry, PowertrainVariant, SectionKey, SpecField, Vehicle, VehicleTypeSpec } from './types/vehicle'
 
@@ -420,14 +420,15 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], panelType: Pan
   const epaIds = ['epa-fuel-economy', 'epa-electricity', 'epa-range']
   const tested = fields.filter((field) => !epaIds.includes(field.id))
   const epa = fields.filter((field) => epaIds.includes(field.id))
-  const economyUnit = fuelEconomyUnit(vehicle.powertrainVariants)
+  const epaUnit = epaEconomyUnit(vehicle.powertrainVariants)
   const testedLines = tested.map((field) => {
     const bareReading = /^\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?$/.test(field.value.trim())
-    return row(isMeasuredEconomyField(field.id) && bareReading ? { ...field, unit: economyUnit } : field)
+    const unit = measuredEconomyUnit(field.id, vehicle.powertrainVariants)
+    return row(unit && bareReading ? { ...field, unit } : field)
   })
   const hasPhevVariant = vehicle.powertrainVariants.some((variant) => variant.type === 'hybrid' && variant.plugInHybrid)
   const allEpaEstimated = epa.length > 0 && epa.every((field) => field.qualifier === 'C/D est')
-  const fuelHeading = economyUnit === 'MPGe'
+  const fuelHeading = epaUnit === 'MPGe'
     ? '<em><strong>C/D</strong></em><strong> FUEL ECONOMY AND CHARGING</strong>'
     : '<em><strong>C/D</strong></em><strong> FUEL ECONOMY</strong>'
   const epaLines = epa.map((field) => {
@@ -441,7 +442,7 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], panelType: Pan
       : ''
     const valueField = {
       ...field,
-      ...(field.id === 'epa-fuel-economy' ? { unit: economyUnit } : {}),
+      ...(field.id === 'epa-fuel-economy' ? { unit: epaUnit } : {}),
       qualifier: field.qualifier === 'C/D est' && (allEpaEstimated || qualifier) ? undefined : field.qualifier,
     }
     return `${escapeHtml(label)}: ${formatValue(valueField)}${qualifier}`

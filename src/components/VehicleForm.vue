@@ -5,7 +5,7 @@ import SpecFieldForm from './SpecFieldForm.vue'
 import VehicleTypeForm from './VehicleTypeForm.vue'
 import PriceForm from './PriceForm.vue'
 import CombinedPowertrainsForm from './CombinedPowertrainsForm.vue'
-import { fuelEconomyUnit, sectionLabels } from '../data/fieldCatalog'
+import { sectionLabels } from '../data/fieldCatalog'
 import type { PowertrainVariant, SectionKey, SpecField, Vehicle, VehicleTypeSpec } from '../types/vehicle'
 import type { PanelType } from '../types/panel'
 
@@ -164,7 +164,7 @@ const displaySectionLabel = (key: SectionKey) => {
             :section-label="displaySectionLabel(sectionKey)"
             :panel-type="panelType"
             :fields="visibleFields(sectionKey)"
-            :economy-unit="sectionKey === 'fuelEconomy' ? fuelEconomyUnit(activeOptions) : undefined"
+            :powertrain-options="sectionKey === 'fuelEconomy' ? activeOptions : undefined"
             @update:fields="updateVisibleFields(sectionKey, $event)"
           />
           <label v-if="sectionKey === 'fuelEconomy'" class="epa-spacing">
