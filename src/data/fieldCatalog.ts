@@ -1,12 +1,23 @@
 import type { SectionKey, SpecField, PowertrainVariant } from '../types/vehicle'
 
-export const fuelEconomyUnit = (options: PowertrainVariant[]) =>
-  options.length > 0 && options.every((variant) => variant.type === 'electric')
-    ? 'MPGe'
-    : 'mpg'
+export const epaEconomyUnit = (options: PowertrainVariant[]) => {
+  if (!options.length) return 'mpg'
+  const units = new Set(options.map(variant => variant.type === 'electric' ? 'MPGe' : 'mpg'))
+  return units.size === 1 ? [...units][0] : undefined
+}
 
-export const isMeasuredEconomyField = (id: string) =>
-  id === 'observed-fuel-economy' || id === 'highway-driving'
+export const measuredEconomyUnit = (id: string, options: PowertrainVariant[]) => {
+  if (id !== 'observed-fuel-economy' && id !== 'highway-driving') return undefined
+  if (!options.length) return 'mpg'
+  const units = new Set(options.map((variant) => {
+    if (variant.type === 'electric') return 'MPGe'
+    if (variant.type === 'hybrid' && variant.plugInHybrid) {
+      return id === 'observed-fuel-economy' ? 'MPGe' : undefined
+    }
+    return 'mpg'
+  }))
+  return units.size === 1 ? [...units][0] : undefined
+}
 
 export interface FieldDefinition {
   id: string

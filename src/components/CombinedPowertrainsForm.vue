@@ -74,6 +74,16 @@ const moveVariant = (index: number, direction: -1 | 1) => {
   emit('update:modelValue', variants)
 }
 
+const systemChoice = (variant: PowertrainVariant) =>
+  variant.type === 'hybrid' && variant.plugInHybrid ? 'phev' : variant.type
+
+const updateSystemChoice = (variant: PowertrainVariant, choice: string) => {
+  if (choice === 'phev') updateVariant(variant.id, { type: 'hybrid', plugInHybrid: true })
+  else if (choice === 'hybrid' || choice === 'combustion' || choice === 'electric') {
+    updateVariant(variant.id, { type: choice, plugInHybrid: false })
+  }
+}
+
 const text = (event: Event) => (event.target as HTMLInputElement).value
 </script>
 
@@ -88,9 +98,10 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
       <div class="variant-content">
       <label>
         System type
-        <select :value="variant.type" @change="updateVariant(variant.id, { type: text($event) as PowertrainVariant['type'] })">
-          <option value="combustion">Combustion engine</option>
+        <select :value="systemChoice(variant)" @change="updateSystemChoice(variant, text($event))">
+          <option value="combustion">ICE (combustion engine)</option>
           <option value="hybrid">Hybrid</option>
+          <option value="phev">PHEV (plug-in hybrid)</option>
           <option value="electric">EV</option>
         </select>
       </label>
@@ -167,10 +178,6 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
         </fieldset>
 
         <div class="variant-grid">
-          <label v-if="variant.type === 'hybrid'" class="check-option">
-            <input :checked="variant.plugInHybrid" type="checkbox" @change="updateVariant(variant.id, { plugInHybrid: ($event.target as HTMLInputElement).checked })" />
-            Plug-in hybrid
-          </label>
           <label v-if="variant.type === 'electric'">
             Battery cooling
             <select :value="variant.batteryCooling" @change="updateVariant(variant.id, { batteryCooling: text($event) as PowertrainVariant['batteryCooling'] })">
