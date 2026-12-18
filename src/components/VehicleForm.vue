@@ -125,7 +125,7 @@ const displaySectionLabel = (key: SectionKey) => {
           <input :value="modelValue.identity.model" type="text" placeholder="Macan" @input="updateIdentity('model', ($event.target as HTMLInputElement).value)" />
         </label>
       </div>
-      <details class="vehicle-type-details">
+      <details class="vehicle-type-details" open>
         <summary>Vehicle type details</summary>
         <VehicleTypeForm :model-value="modelValue.identity.vehicleType" @update:model-value="updateVehicleType" />
       </details>
