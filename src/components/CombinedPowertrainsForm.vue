@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import EngineForm from './EngineForm.vue'
+import EditorialHelp from './EditorialHelp.vue'
+import { guidance } from '../data/editorialGuidance'
 import type { ElectricMotor, EngineEntry, PowertrainVariant } from '../types/vehicle'
 
 const props = defineProps<{ modelValue: PowertrainVariant[]; singleEngineId?: string }>()
@@ -91,6 +93,7 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
   <section class="variants-form" aria-label="Engine and powertrain options">
     <div class="variants-header">
       <button type="button" class="add-button" @click="addVariant">Add engine / powertrain</button>
+      <EditorialHelp label="Engine order" :note="guidance.engines" />
     </div>
 
     <details v-for="(variant, index) in modelValue" :key="variant.id" class="variant-entry" :open="index === 0">
@@ -132,7 +135,11 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
 
         <div class="motor-grid">
           <fieldset v-for="motorIndex in variant.motorCount" :key="motorIndex" class="motor-entry">
-            <legend>{{ variant.motorCount === 1 ? 'Electric motor' : `Motor ${motorIndex}` }}</legend>
+            <legend>
+              {{ variant.motorCount === 1 ? 'Electric motor' : `Motor ${motorIndex}` }}
+              <EditorialHelp v-if="variant.type === 'electric' && variant.motorCount === 1"
+                label="Electric motor output" :note="guidance.motorRpm" />
+            </legend>
             <div class="variant-grid">
               <label v-if="variant.type === 'electric' && variant.motorCount === 2">
                 Motors in this group
@@ -163,8 +170,8 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
           </fieldset>
         </div>
 
-        <fieldset class="system-output">
-          <legend>Combined system output (if provided)</legend>
+        <fieldset class="system-output" aria-label="Combined system output">
+          <legend>Combined system output (if provided) <EditorialHelp label="Combined system output" :note="guidance.combined" /></legend>
           <div class="variant-grid">
             <label>
               Total power (hp)
@@ -177,7 +184,8 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
           </div>
         </fieldset>
 
-        <div class="variant-grid">
+        <fieldset class="variant-grid battery-group" aria-label="Battery">
+          <legend>Battery <EditorialHelp label="Battery capacity" :note="guidance.battery" /></legend>
           <label v-if="variant.type === 'electric'">
             Battery cooling
             <select :value="variant.batteryCooling" @change="updateVariant(variant.id, { batteryCooling: text($event) as PowertrainVariant['batteryCooling'] })">
@@ -208,7 +216,7 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
               <input :value="variant.peakChargeDC" inputmode="decimal" @input="updateVariant(variant.id, { peakChargeDC: text($event) })" />
             </label>
           </template>
-        </div>
+        </fieldset>
       </template>
 
       <div class="variant-actions">
@@ -224,14 +232,14 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
 
 <style scoped>
 .variants-form { display: grid; gap: 0.45rem; }
-.variants-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.variants-header { display: flex; align-items: center; gap: 0.4rem; }
 h4 { margin: 0; font-size: 0.95rem; }
 .variant-entry { border-bottom: 1px solid #deded8; }
 .variant-entry > summary { padding: 0.7rem 0; color: #343530; font-size: 0.88rem; font-weight: 600; }
 .variant-content { display: grid; min-width: 0; gap: 0.75rem; padding: 0.1rem 0 0.9rem 1.1rem; }
 .variant-content > label { max-width: 25rem; }
-.motor-entry, .system-output { display: grid; gap: 0.65rem; margin: 0; padding: 0.55rem 0; border: 0; border-top: 1px solid #ecece7; }
-.motor-entry legend, .system-output legend { padding: 0 0.3rem 0 0; color: #55574f; font-size: 0.78rem; font-weight: 600; }
+.motor-entry, .system-output, .battery-group { display: grid; min-width: 0; gap: 0.65rem; margin: 0; padding: 0.55rem 0; border: 0; border-top: 1px solid #ecece7; }
+.variant-content legend { padding: 0 0.3rem 0 0; color: #55574f; font-size: 0.78rem; font-weight: 600; }
 .check-option { display: flex; align-items: center; gap: 0.45rem; }
 .check-option input { width: auto; }
 .variant-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }

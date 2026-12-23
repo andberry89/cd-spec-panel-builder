@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Trim } from '../types/vehicle'
 import TrimForm from './TrimForm.vue'
+import EditorialHelp from './EditorialHelp.vue'
+import { guidance } from '../data/editorialGuidance'
 
 const props = defineProps<{
   trims: Trim[]
@@ -35,11 +37,8 @@ const removeTrim = (trimId: string) => {
 <template>
   <section class="price-form" aria-label="Base price by trim">
     <div class="price-form-heading">
-      <div>
-        <h4>
-          Base price by trim
-        </h4>
-      </div>
+      <h4>Base price by trim</h4>
+      <EditorialHelp label="Base price by trim" :note="guidance.trims" />
       <button type="button" class="add-button" @click="addTrim">
         Add trim
       </button>
@@ -78,8 +77,7 @@ const removeTrim = (trimId: string) => {
 .price-form-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.4rem;
 }
 
 h4 {
@@ -88,6 +86,7 @@ h4 {
 }
 
 .add-button {
+  margin-left: auto;
   min-height: 2.25rem;
   padding: 0.4rem 0.7rem;
   border: 1px solid #aeb5ac;

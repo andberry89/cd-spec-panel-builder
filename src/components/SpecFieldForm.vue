@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import EditorialHelp from './EditorialHelp.vue'
+import { fieldGuidance } from '../data/editorialGuidance'
 import { epaEconomyUnit, measuredEconomyUnit } from '../data/fieldCatalog'
 import type { PowertrainVariant, SpecField } from '../types/vehicle'
 import type { PanelType } from '../types/panel'
@@ -14,6 +16,7 @@ const props = defineProps<{
 
 const fieldRows = computed(() => props.fields.map(field => ({
   field,
+  note: fieldGuidance(field.id, props.panelType, props.powertrainOptions),
   unit: props.powertrainOptions && ['observed-fuel-economy', 'highway-driving'].includes(field.id)
     ? measuredEconomyUnit(field.id, props.powertrainOptions)
     : props.powertrainOptions && field.id === 'epa-fuel-economy'
@@ -47,9 +50,12 @@ const displayFieldLabel = (field: SpecField) => {
     <p v-if="fields.length === 0" class="empty-text">No fields are available in this section.</p>
 
     <div v-else class="field-list">
-      <div v-for="{ field, unit } in fieldRows" :key="field.id" class="field-row">
+      <div v-for="{ field, unit, note } in fieldRows" :key="field.id" class="field-row">
         <div v-if="field.soundStructured" class="sound-inputs">
-          <span class="sound-name">{{ field.label }}</span>
+          <span class="sound-name">
+            {{ field.label }}
+            <EditorialHelp v-if="note" label="Interior Sound" :note="note" />
+          </span>
           <label class="sound-reading">
             <span class="visually-hidden">{{ field.label }} dBA</span>
             <input :value="field.value" type="text" inputmode="decimal"
@@ -65,19 +71,18 @@ const displayFieldLabel = (field: SpecField) => {
             <small>sone</small>
           </label>
         </div>
-        <label v-else>
-          <span>{{ displayFieldLabel(field) }}<small v-if="unit"> · {{ unit }}</small></span>
-          <input
-            :value="field.value"
-            type="text"
-            :placeholder="field.id === 'tire-size' ? 'Front / rear (separate with  /  )' : unit ? `Enter value (${unit})` : 'Enter value'"
-            @input="
-              updateField(field.id, {
-                value: ($event.target as HTMLInputElement).value,
-              })
-            "
-          />
-        </label>
+        <div v-else class="field-entry">
+          <label>
+            <span :class="{ 'has-note': note }">{{ displayFieldLabel(field) }}<small v-if="unit"> · {{ unit }}</small></span>
+            <input
+              :value="field.value"
+              type="text"
+              :placeholder="field.id === 'tire-size' ? 'Front / rear (separate with  /  )' : unit ? `Enter value (${unit})` : 'Enter value'"
+              @input="updateField(field.id, { value: ($event.target as HTMLInputElement).value })"
+            />
+          </label>
+          <EditorialHelp v-if="note" :label="displayFieldLabel(field)" :note="note" />
+        </div>
 
         <p v-if="sectionLabel === 'Interior Sound' && !field.soundStructured" class="legacy-sound">
           Saved sound value could not be separated. Edit it here as text.
@@ -157,13 +162,27 @@ const displayFieldLabel = (field: SpecField) => {
 </template>
 
 <style scoped>
+.field-entry,
 .sound-inputs {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 15rem minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
 }
+.field-entry > label {
+  grid-area: 1 / 1 / 2 / -1;
+  grid-template-columns: subgrid;
+}
+.field-entry > .editorial-help {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+.has-note {
+  padding-right: 1.65rem;
+  text-wrap: balance;
+}
+.sound-inputs { grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr); }
 .sound-name { font-size: 0.85rem; font-weight: 550; color: #343530; }
 .sound-reading { display: flex; gap: 0.35rem; min-width: 0; }
 .sound-reading input { min-width: 0; }
@@ -201,7 +220,6 @@ const displayFieldLabel = (field: SpecField) => {
 
 label {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
   min-width: 0;
   align-items: center;
   gap: 0.75rem;
@@ -213,6 +231,7 @@ label {
 small {
   color: #777970;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 input {
@@ -282,7 +301,7 @@ input {
     grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  label {
+  .field-entry {
     grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   }
 
