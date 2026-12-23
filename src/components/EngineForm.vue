@@ -185,7 +185,7 @@ const usesLiterFormat = () => props.format === 'powertrain'
 .engine-grid > * { min-width: 0; }
 .output-grid { margin-top: 0.2rem; }
 label { display: grid; gap: 0.3rem; color: #55574f; font-size: 0.8rem; font-weight: 600; }
-input:not([type="checkbox"]), select { width: 100%; min-height: 2.25rem; padding: 0.4rem 0.5rem; border: 1px solid #b8b9b1; border-radius: 0.25rem; background: #fff; color: #20211f; font: inherit; }
+input:not([type="checkbox"]) { width: 100%; min-height: 2.25rem; padding: 0.4rem 0.5rem; border: 1px solid #b8b9b1; border-radius: 0.25rem; background: #fff; color: #20211f; font: inherit; }
 .check-option { display: flex; align-items: center; gap: 0.45rem; }
 .check-option input { width: auto; margin: 0; accent-color: #315443; }
 .descriptor-options { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: center; }

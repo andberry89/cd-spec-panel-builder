@@ -36,9 +36,7 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
 </script>
 
 <template>
-  <fieldset class="vehicle-type-form">
-    <legend>Vehicle type details</legend>
-
+  <div class="vehicle-type-form">
     <label>
       Engine position
       <select
@@ -51,18 +49,6 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
         <option value="rear">Rear</option>
       </select>
     </label>
-
-    <fieldset class="choice-group">
-      <legend>Motor position</legend>
-      <label v-for="position in ['front', 'mid', 'rear'] as const" :key="position" class="choice">
-        <input
-          type="checkbox"
-          :checked="modelValue.motorPositions.includes(position)"
-          @change="toggleMotor(position, ($event.target as HTMLInputElement).checked)"
-        />
-        {{ position }} motor
-      </label>
-    </fieldset>
 
     <label>
       Driven wheels
@@ -101,7 +87,19 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
       />
     </label>
 
-    <fieldset class="choice-group body-style-group">
+    <fieldset class="choice-group">
+      <legend>Motor position</legend>
+      <label v-for="position in ['front', 'mid', 'rear'] as const" :key="position" class="choice">
+        <input
+          type="checkbox"
+          :checked="modelValue.motorPositions.includes(position)"
+          @change="toggleMotor(position, ($event.target as HTMLInputElement).checked)"
+        />
+        {{ position }} motor
+      </label>
+    </fieldset>
+
+    <fieldset class="choice-group">
       <legend>Body style</legend>
       <label v-for="style in bodyStyles" :key="style" class="choice">
         <input
@@ -112,35 +110,33 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
         {{ style }}
       </label>
     </fieldset>
-  </fieldset>
+  </div>
 </template>
 
 <style scoped>
 .vehicle-type-form {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding: 0.75rem 0 0;
-  border: 0;
+  grid-template-columns: 1fr 1fr repeat(2, minmax(0, 0.48fr));
+  align-items: start;
+  gap: 0.65rem 0.75rem;
 }
 
+label,
 legend {
-  padding: 0 0.35rem;
-  font-weight: 700;
-}
-
-label {
-  display: grid;
-  gap: 0.4rem;
   color: #55574f;
   font-size: 0.82rem;
   font-weight: 600;
 }
 
-input,
-select {
+label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+input:not([type="checkbox"]) {
   width: 100%;
-  min-height: 2.3rem;
+  min-height: 2.25rem;
   padding: 0.4rem 0.5rem;
   border: 1px solid #b8b9b1;
   border-radius: 0.25rem;
@@ -150,20 +146,27 @@ select {
 }
 
 .choice-group {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  align-content: start;
-  gap: 0.5rem 0.75rem;
-  padding: 0.55rem 0;
-  border: 0;
-  border-top: 1px solid #ecece7;
+  align-items: center;
+  gap: 0.25rem 0.85rem;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  width: 6.5rem;
+  padding: 0;
 }
 
 .choice {
   display: flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: 1.6rem;
   gap: 0.35rem;
   color: #343530;
   font-size: 0.8rem;
@@ -171,20 +174,25 @@ select {
 }
 
 .choice input {
-  width: auto;
+  margin: 0;
+  accent-color: #315443;
 }
 
-.body-style-group {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 640px) {
+@container (max-width: 42rem) {
   .vehicle-type-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 400px) {
+@container (max-width: 50rem) {
+  legend {
+    float: none;
+    width: auto;
+    margin-bottom: 0.25rem;
+  }
+}
+
+@container (max-width: 26rem) {
   .vehicle-type-form {
     grid-template-columns: 1fr;
   }

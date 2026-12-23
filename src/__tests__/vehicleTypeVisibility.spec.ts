@@ -10,6 +10,7 @@ it('opens vehicle type details and restores independent details for both vehicle
   let wrapper = mount(App, { attachTo: document.body })
   try {
     const firstDetails = wrapper.get('form[aria-label="Vehicle 1 details"] details.vehicle-type-details')
+    expect(firstDetails.text().match(/Vehicle type details/g)).toHaveLength(1)
     expect((firstDetails.element as HTMLDetailsElement).open).toBe(true)
     await firstDetails.get('summary').trigger('click')
     expect((firstDetails.element as HTMLDetailsElement).open).toBe(false)

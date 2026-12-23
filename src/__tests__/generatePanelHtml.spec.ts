@@ -112,6 +112,51 @@ describe('generatePanelHtml', () => {
     expect(html.indexOf('100 mph: 6.9 sec')).toBeLessThan(html.indexOf('1/4-Mile: 11.0 sec @ 124 mph'))
   })
 
+  it.each([
+    ['10.5', '60 mph, 1/4-Mile, 100 mph, 120 mph, 130 mph, 150 mph'],
+    ['10.5 @ 99 mph', '60 mph, 1/4-Mile, 100 mph, 120 mph, 130 mph, 150 mph'],
+    ['10.5 @ 100 mph', '60 mph, 100 mph, 1/4-Mile, 120 mph, 130 mph, 150 mph'],
+    ['10.5 @ 129.9 mph', '60 mph, 100 mph, 120 mph, 1/4-Mile, 130 mph, 150 mph'],
+    ['10.5 sec @ 130 mph', '60 mph, 100 mph, 120 mph, 130 mph, 1/4-Mile, 150 mph'],
+    ['10.5 @ 130.1 mph', '60 mph, 100 mph, 120 mph, 130 mph, 1/4-Mile, 150 mph'],
+    ['10.5 @ 152 mph', '60 mph, 100 mph, 120 mph, 130 mph, 150 mph, 1/4-Mile'],
+  ])('orders standing-start results before rollout for a quarter-mile of %s', (value, expected) => {
+    const vehicle = makeVehicle('car', 'Test')
+    setField(vehicle, 'testing', 'zero-sixty', '3.0')
+    setField(vehicle, 'testing', 'zero-hundred', '6.0')
+    setField(vehicle, 'testing', 'zero-one-twenty', '9.0')
+    setField(vehicle, 'testing', 'zero-one-thirty', '10.5')
+    setField(vehicle, 'testing', 'zero-one-fifty', '15.0')
+    setField(vehicle, 'testing', 'quarter-mile', value)
+    setField(vehicle, 'testing', 'rollout', '0.2')
+    setField(vehicle, 'testing', 'rolling-start', '3.5')
+
+    const html = generatePanelHtml([vehicle], 'testedSpecs')
+    const results = html.split(' TEST RESULTS</strong><br>\n')[1]?.split('</p>')[0]
+    const labels = results?.split('<br>\n').map((line) =>
+      line.includes('1-ft rollout') ? 'rollout' : line.split(':')[0],
+    )
+    expect(labels).toEqual([...expected.split(', '), 'rollout', 'Rolling Start, 5–60 mph'])
+  })
+
+  it('puts a tied 130-mph result first even without a 100-mph time on Long-Term panels', () => {
+    const vehicle = makeVehicle('car', 'Test')
+    setField(vehicle, 'testing', 'zero-one-thirty', '10.4', { qualifier: 'C/D est' })
+    setField(vehicle, 'testing', 'quarter-mile', '10.5 @ 130 mph')
+    const html = generatePanelHtml([vehicle], 'longTerm')
+    expect(html).toContain('130 mph: 10.4 sec (<em>C/D</em> est)<br>\n1/4-Mile: 10.5 sec @ 130 mph</p>')
+  })
+
+  it('keeps the First Drive order regardless of trap speed and omits rollout', () => {
+    const vehicle = makeVehicle('car', 'Test')
+    setField(vehicle, 'testing', 'zero-one-thirty', '10.4')
+    setField(vehicle, 'testing', 'quarter-mile', '10.5 @ 131 mph')
+    setField(vehicle, 'testing', 'rollout', '0.2')
+    const html = generatePanelHtml([vehicle], 'firstDrive')
+    expect(html).toContain('1/4-Mile: 10.5 sec @ 131 mph<br>\n130 mph: 10.4 sec</p>')
+    expect(html).not.toContain('1-ft rollout')
+  })
+
   it('formats electric powertrain and estimated EPA output', () => {
     const vehicle = makeVehicle('ev', 'GT 4-Door Coupe')
     vehicle.identity.vehicleType.enginePosition = ''
