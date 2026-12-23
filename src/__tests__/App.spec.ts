@@ -49,6 +49,28 @@ describe('App', () => {
     wrapper.unmount()
   })
 
+  it('keeps expanding a section independent of including it in the panel', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    try {
+      const checkbox = wrapper.get('input[aria-label="Include Price for Vehicle 1"]')
+      const section = checkbox.element.closest('details')!
+      const summary = section.querySelector('summary')!
+
+      summary.click()
+      expect(section.open).toBe(false)
+      expect(checkbox.element).toHaveProperty('checked', true)
+      await checkbox.trigger('click')
+      expect(checkbox.element).toHaveProperty('checked', false)
+      expect(section.open).toBe(false)
+      await checkbox.trigger('click')
+      summary.click()
+      expect(section.open).toBe(true)
+      expect(checkbox.element).toHaveProperty('checked', true)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('automatically saves the panel and restores it on the next visit', async () => {
     const wrapper = mount(App)
     await wrapper.find('input[placeholder="2026"]').setValue('2024')

@@ -227,7 +227,7 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
 .variants-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 h4 { margin: 0; font-size: 0.95rem; }
 .variant-entry { border-bottom: 1px solid #deded8; }
-.variant-entry > summary { padding: 0.7rem 0; color: #343530; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.variant-entry > summary { padding: 0.7rem 0; color: #343530; font-size: 0.88rem; font-weight: 600; }
 .variant-content { display: grid; min-width: 0; gap: 0.75rem; padding: 0.1rem 0 0.9rem 1.1rem; }
 .variant-content > label { max-width: 25rem; }
 .motor-entry, .system-output { display: grid; gap: 0.65rem; margin: 0; padding: 0.55rem 0; border: 0; border-top: 1px solid #ecece7; }
@@ -238,7 +238,7 @@ h4 { margin: 0; font-size: 0.95rem; }
 .variant-grid > * { min-width: 0; }
 .motor-grid { display: grid; gap: 0.65rem; }
 label { display: grid; gap: 0.3rem; color: #55574f; font-size: 0.8rem; font-weight: 600; }
-input:not([type="checkbox"]), select { width: 100%; min-height: 2.25rem; padding: 0.4rem 0.5rem; border: 1px solid #b8b9b1; border-radius: 0.25rem; background: #fff; color: #20211f; font: inherit; }
+input:not([type="checkbox"]) { width: 100%; min-height: 2.25rem; padding: 0.4rem 0.5rem; border: 1px solid #b8b9b1; border-radius: 0.25rem; background: #fff; color: #20211f; font: inherit; }
 .variant-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .variant-actions button, .add-button { min-height: 2rem; padding: 0.35rem 0.6rem; border: 1px solid #b8b9b1; border-radius: 0.25rem; background: transparent; color: #3e4940; cursor: pointer; font: inherit; font-size: 0.78rem; }
 .variant-actions button:disabled { opacity: 0.45; cursor: default; }

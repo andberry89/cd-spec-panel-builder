@@ -358,22 +358,34 @@ const renderChassis = (fields: SpecField[]) => {
   return paragraph('CHASSIS', lines)
 }
 
-const renderTesting = (fields: SpecField[], panelType: PanelType) => {
-  const results = fields.filter((field) => panelType !== 'firstDrive' || field.id !== 'rollout')
-  const quarterIndex = results.findIndex((field) => field.id === 'quarter-mile')
-  const hundredIndex = results.findIndex((field) => field.id === 'zero-hundred')
-  const quarter = results[quarterIndex]
-  const hundred = results[hundredIndex]
-  if (panelType !== 'firstDrive' && quarter && hundred) {
-    const trap = Number(quarter.value.match(/@\s*(\d+(?:\.\d+)?)/)?.[1])
-    const quarterFirst = !Number.isFinite(trap) || trap < 100
-    if (quarterFirst !== (quarterIndex < hundredIndex)) {
-      results[quarterIndex] = hundred
-      results[hundredIndex] = quarter
-    }
-  }
+const standingStartMph = new Map([
+  ['zero-thirty', 30],
+  ['zero-sixty', 60],
+  ['zero-hundred', 100],
+  ['zero-one-twenty', 120],
+  ['zero-one-thirty', 130],
+  ['zero-one-fifty', 150],
+])
 
-  const lines = results.map((field) => {
+const orderTestResults = (fields: SpecField[], panelType: PanelType) => {
+  if (panelType === 'firstDrive') return fields.filter((field) => field.id !== 'rollout')
+  const quarter = fields.find((field) => field.id === 'quarter-mile')
+  if (!quarter) return fields
+
+  const trap = Number(quarter.value.match(/@\s*(\d+(?:\.\d+)?)/)?.[1])
+  const results = fields.filter((field) => field !== quarter)
+  const insertAt = results.findIndex((field) => {
+    const mph = standingStartMph.get(field.id)
+    if (mph === undefined) return true
+    // Timed speeds win ties. Without a trap speed, keep the quarter-mile before 100 mph.
+    return Number.isFinite(trap) ? mph > trap : mph >= 100
+  })
+  results.splice(insertAt === -1 ? results.length : insertAt, 0, quarter)
+  return results
+}
+
+const renderTesting = (fields: SpecField[], panelType: PanelType) => {
+  const lines = orderTestResults(fields, panelType).map((field) => {
     if (field.id === 'rollout') {
       const rolloutValue = formatValue({ ...field, qualifier: undefined })
       return `<em>Results above omit </em><a href="https://www.caranddriver.com/features/a30085446/acceleration-testing-procedure-change-rollout/" target="_self"><em>1-ft rollout</em></a><em> of ${rolloutValue}.</em>`

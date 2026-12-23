@@ -363,6 +363,34 @@ const removeVehicleTwo = () => {
   font: inherit;
 }
 
+:global(select) {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.4rem 2rem 0.4rem 0.6rem;
+  border: 1px solid #aeb8ae;
+  border-radius: 0.3rem;
+  background: #fafcf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23315443' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.6rem center / 1rem;
+  color: #20211f;
+  font: inherit;
+  cursor: pointer;
+}
+
+:global(select:hover),
+:global(select:focus) {
+  border-color: #315443;
+  background-color: #f0f5ef;
+}
+
+@media (forced-colors: active) {
+  :global(select) {
+    appearance: auto;
+    background-image: none;
+    padding-right: 0.5rem;
+  }
+}
+
 :global(:focus-visible) {
   outline: 3px solid #28618f;
   outline-offset: 2px;
@@ -447,16 +475,6 @@ h2 {
 
 .validation-summary p {
   margin: 0;
-}
-
-.app-header select {
-  min-height: 2.45rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid #b8b9b1;
-  border-radius: 0.25rem;
-  background: #fff;
-  color: #20211f;
-  font: inherit;
 }
 
 .builder-layout {

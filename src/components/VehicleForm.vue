@@ -205,8 +205,7 @@ label {
   font-weight: 700;
 }
 
-input:not([type="checkbox"]),
-select {
+input:not([type="checkbox"]) {
   width: 100%;
   min-height: 2.4rem;
   padding: 0.45rem 0.55rem;
@@ -222,17 +221,43 @@ select {
   border-bottom: 1px solid #deded8;
 }
 
-.vehicle-type-details > summary,
-.section-editor > summary {
+.vehicle-form :deep(summary) {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.vehicle-form :deep(summary::-webkit-details-marker) {
+  display: none;
+}
+
+.vehicle-form :deep(summary::after) {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid #315443;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.vehicle-form :deep(details[open] > summary::after) {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.vehicle-form :deep(details > summary:hover) {
+  color: #315443;
+  background-color: #eef2ec;
+}
+
+.vehicle-type-details > summary,
+.section-editor > summary {
   min-height: 2.75rem;
   color: #262724;
   font-size: 0.92rem;
   font-weight: 650;
-  cursor: pointer;
-  list-style-position: outside;
 }
 
 .section-editor > summary input[type="checkbox"] {
@@ -242,6 +267,10 @@ select {
 .section-editor-content {
   padding: 0.15rem 0 1rem 1.25rem;
   min-width: 0;
+}
+
+.vehicle-type-details {
+  container-type: inline-size;
 }
 
 .vehicle-type-details > .vehicle-type-form {
