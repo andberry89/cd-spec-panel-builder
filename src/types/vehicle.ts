@@ -18,6 +18,7 @@ export interface SpecField {
   linkSone?: boolean
   soundStructured?: boolean
   soundSone?: string
+  phevModes?: { ev: string; hybrid: string }
 }
 
 export interface VehicleSection {

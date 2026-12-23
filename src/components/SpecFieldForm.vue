@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import EditorialHelp from './EditorialHelp.vue'
 import { fieldGuidance } from '../data/editorialGuidance'
 import { epaEconomyUnit, measuredEconomyUnit } from '../data/fieldCatalog'
+import { isHighwayField, isPhevOnly, showFuelField } from '../data/fuelEconomy'
 import type { PowertrainVariant, SpecField } from '../types/vehicle'
 import type { PanelType } from '../types/panel'
 
@@ -14,14 +15,23 @@ const props = defineProps<{
   fields: SpecField[]
 }>()
 
-const fieldRows = computed(() => props.fields.map(field => ({
-  field,
-  note: fieldGuidance(field.id, props.panelType, props.powertrainOptions),
-  unit: props.powertrainOptions && ['observed-fuel-economy', 'highway-driving'].includes(field.id)
-    ? measuredEconomyUnit(field.id, props.powertrainOptions)
-    : props.powertrainOptions && field.id === 'epa-fuel-economy'
-      ? epaEconomyUnit(props.powertrainOptions) : field.unit,
-})))
+const phevOnly = computed(() => isPhevOnly(props.powertrainOptions ?? []))
+const highwayModes = [
+  { key: 'ev', label: 'EV', unit: 'MPGe' },
+  { key: 'hybrid', label: 'Hybrid', unit: 'mpg' },
+] as const
+
+const fieldRows = computed(() => props.fields
+  .filter(field => !props.powertrainOptions || showFuelField(field.id, props.panelType, props.powertrainOptions))
+  .map(field => ({
+    field,
+    phevHighway: phevOnly.value && isHighwayField(field.id),
+    note: fieldGuidance(field.id, props.panelType, props.powertrainOptions),
+    unit: props.powertrainOptions && ['observed-fuel-economy', 'highway-driving'].includes(field.id)
+      ? measuredEconomyUnit(field.id, props.powertrainOptions)
+      : props.powertrainOptions && field.id === 'epa-fuel-economy'
+        ? epaEconomyUnit(props.powertrainOptions) : field.unit,
+  })))
 
 const emit = defineEmits<{
   'update:fields': [fields: SpecField[]]
@@ -34,11 +44,20 @@ const updateField = (fieldId: string, changes: Partial<SpecField>) => {
   )
 }
 
+const updateValue = (fieldId: string, value: string, phevHighway: boolean) => {
+  updateField(fieldId, phevHighway && !value.trim() ? { value: '', phevModes: { ev: '', hybrid: '' } } : { value })
+}
+
+const updateMode = (field: SpecField, mode: 'ev' | 'hybrid', value: string) => {
+  if (field.phevModes) updateField(field.id, { phevModes: { ...field.phevModes, [mode]: value } })
+}
+
 const updateQualifier = (fieldId: string, qualifier: string | undefined) => {
   updateField(fieldId, { qualifier })
 }
 
 const displayFieldLabel = (field: SpecField) => {
+  if (field.id === 'epa-range' && phevOnly.value) return 'EV Range'
   if (field.id === 'base-price' && props.panelType === 'testedSpecs') return 'Base/As Tested'
   if (field.id === 'base-price') return 'Base'
   return field.label
@@ -49,9 +68,27 @@ const displayFieldLabel = (field: SpecField) => {
   <section class="field-editor" :aria-label="`${sectionLabel} fields`">
     <p v-if="fields.length === 0" class="empty-text">No fields are available in this section.</p>
 
-    <div v-else class="field-list">
-      <div v-for="{ field, unit, note } in fieldRows" :key="field.id" class="field-row">
-        <div v-if="field.soundStructured" class="sound-inputs">
+    <div v-else class="field-list" :class="{ 'phev-fields': phevOnly }">
+      <p v-if="phevOnly && panelType === 'firstDrive'" class="economy-unit-help">
+        First Drive uses EPA figures. Select Tested Specs or Long-Term Test for measured EV and hybrid results.
+      </p>
+      <div v-for="{ field, unit, note, phevHighway } in fieldRows" :key="field.id" class="field-row">
+        <div v-if="phevHighway && field.phevModes" class="field-entry">
+          <span class="mode-name">{{ field.label }}</span>
+          <EditorialHelp v-if="note" :label="field.label" :note="note" />
+          <div class="mode-inputs">
+            <label v-for="mode in highwayModes" :key="mode.key">
+              <span>{{ mode.label }} <small>· {{ field.unit ?? mode.unit }}</small></span>
+              <input
+                :aria-label="`${field.label}, ${mode.label} Mode`"
+                :value="field.phevModes[mode.key]"
+                inputmode="decimal"
+                @input="updateMode(field, mode.key, ($event.target as HTMLInputElement).value)"
+              />
+            </label>
+          </div>
+        </div>
+        <div v-else-if="field.soundStructured" class="sound-inputs">
           <span class="sound-name">
             {{ field.label }}
             <EditorialHelp v-if="note" label="Interior Sound" :note="note" />
@@ -78,7 +115,7 @@ const displayFieldLabel = (field: SpecField) => {
               :value="field.value"
               type="text"
               :placeholder="field.id === 'tire-size' ? 'Front / rear (separate with  /  )' : unit ? `Enter value (${unit})` : 'Enter value'"
-              @input="updateField(field.id, { value: ($event.target as HTMLInputElement).value })"
+              @input="updateValue(field.id, ($event.target as HTMLInputElement).value, phevHighway)"
             />
           </label>
           <EditorialHelp v-if="note" :label="displayFieldLabel(field)" :note="note" />
@@ -148,7 +185,10 @@ const displayFieldLabel = (field: SpecField) => {
             Saved qualifier: gov ltd. Select None to remove it.
           </span>
         </fieldset>
-        <p v-if="powertrainOptions && ['observed-fuel-economy', 'highway-driving', 'epa-fuel-economy'].includes(field.id) && !unit" class="economy-unit-help">
+        <p v-if="phevHighway && !field.phevModes" class="economy-unit-help">
+          Saved value kept as text. Clear it to enter separate EV and hybrid readings.
+        </p>
+        <p v-else-if="!phevHighway && powertrainOptions && ['observed-fuel-economy', 'highway-driving', 'epa-fuel-economy'].includes(field.id) && !unit" class="economy-unit-help">
           Include mpg or MPGe with this value.
         </p>
         <label v-if="field.id === 'sound-cruising'" class="sone-link-option">
@@ -178,7 +218,22 @@ const displayFieldLabel = (field: SpecField) => {
   grid-area: 1 / 1;
   justify-self: end;
 }
-.has-note {
+.mode-name {
+  grid-area: 1 / 1;
+  font-size: 0.85rem;
+  font-weight: 550;
+  color: #343530;
+}
+.mode-inputs {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.mode-inputs label { gap: 0.25rem; font-size: 0.8rem; }
+.mode-inputs input { min-width: 0; }
+.has-note,
+.mode-name {
   padding-right: 1.65rem;
   text-wrap: balance;
 }
@@ -290,6 +345,12 @@ input {
   width: auto;
   margin: 0;
   accent-color: #315443;
+}
+
+@container (min-width: 721px) {
+  .phev-fields .field-row {
+    grid-template-columns: minmax(0, 1fr) min(21.5rem, 100cqw - 31rem);
+  }
 }
 
 @container (max-width: 720px) {

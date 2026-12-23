@@ -11,10 +11,11 @@ it('uses the selected powertrain for observed and EPA units and restores old PHE
   try {
     const control = (caption: string) => formControl(wrapper, caption)
     await control('Panel template').setValue('testedSpecs')
+    await control('System type').setValue('phev')
     await control('Observed').setValue('42')
     await control('Combined/City/Highway').setValue('40/39/41')
     await control('Combined Gasoline + Electricity').setValue('95')
-    await control('EPA Range').setValue('35')
+    await control('EV Range').setValue('35')
     const source = () => (wrapper.get('textarea[aria-label="Editable specifications HTML"]').element as HTMLTextAreaElement).value
     const observedLabel = () => control('Observed').element.closest('label')?.textContent
 
@@ -29,9 +30,10 @@ it('uses the selected powertrain for observed and EPA units and restores old PHE
     }
     await control('System type').setValue('phev')
     expect(source()).toContain('Combined Gasoline + Electricity: 95 MPGe')
-    expect(source()).toContain('EV Range (PHEV): 35 mi')
-    await control('75-mph Highway Driving').setValue('36 MPGe/28 mpg')
-    expect(source()).toContain('75-mph Highway Driving: 36 MPGe/28 mpg')
+    expect(source()).toContain('EV Range: 35 mi')
+    await wrapper.get('input[aria-label="75-mph Highway Driving, EV Mode"]').setValue('36')
+    await wrapper.get('input[aria-label="75-mph Highway Driving, Hybrid Mode"]').setValue('28')
+    expect(source()).toContain('75-mph Highway Driving, EV/Hybrid Mode: 36 MPGe/28 mpg')
     await control('Battery capacity (kWh)').setValue('18')
     await control('Peak charge rate, AC (kW)').setValue('7.2')
     await vi.waitFor(() => {

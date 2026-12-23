@@ -1,5 +1,6 @@
 import type { PanelType } from '../types/panel'
 import type { PowertrainVariant } from '../types/vehicle'
+import { isPhev } from './fuelEconomy'
 
 // Digital specs template 1.8.26. These notes belong to the editor only.
 export const guidance = {
@@ -49,8 +50,8 @@ const highwayNotes = {
     range: 'Include only if tested. Round the measured electric range down to the nearest whole mile.',
   },
   phev: {
-    driving: 'Include only if tested. Enter EV mode first with both units, as in 36 MPGe/28 mpg. In the HTML editor, label the pair “75-mph Highway Driving, EV/Hybrid Mode.”',
-    range: 'Include only if tested. Round EV range down to a whole mile and hybrid range down to the nearest 10 miles. In the HTML editor, label the pair “75-mph Highway Range, EV/Hybrid Mode.”',
+    driving: 'Enter only tested modes. The panel adds units and lists EV first, as in 36 MPGe/28 mpg.',
+    range: 'Enter only tested modes. For EV/Hybrid Mode, the panel rounds EV range down to a whole mile and hybrid range down to the nearest 10 miles.',
   },
   mixed: {
     driving: 'Include only tested figures. Specify mpg for gasoline or hybrid mode and MPGe for electric mode. For a plug-in hybrid, list EV mode first.',
@@ -64,7 +65,7 @@ export const fieldGuidance = (id: string, panel: PanelType, options: PowertrainV
 
   const modes = new Set(options.map(option => {
     if (option.type === 'electric') return 'electric'
-    if (option.type === 'hybrid' && option.plugInHybrid) return 'phev'
+    if (isPhev(option)) return 'phev'
     return 'gasoline'
   }))
   const mode = modes.size > 1 ? 'mixed' : [...modes][0] ?? 'gasoline'

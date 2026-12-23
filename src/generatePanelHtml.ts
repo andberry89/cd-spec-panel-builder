@@ -1,4 +1,5 @@
 import { activePowertrainOptions } from './data/powertrainOptions'
+import { formatPhevHighway, isPhev, isPhevOnly, isHighwayField, showFuelField } from './data/fuelEconomy'
 import { epaEconomyUnit, measuredEconomyUnit } from './data/fieldCatalog'
 import type { PanelType } from './types/panel'
 import type { EngineEntry, PowertrainVariant, SectionKey, SpecField, Vehicle, VehicleTypeSpec } from './types/vehicle'
@@ -438,7 +439,7 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], panelType: Pan
     const unit = measuredEconomyUnit(field.id, vehicle.powertrainVariants)
     return row(unit && bareReading ? { ...field, unit } : field)
   })
-  const hasPhevVariant = vehicle.powertrainVariants.some((variant) => variant.type === 'hybrid' && variant.plugInHybrid)
+  const hasPhevVariant = vehicle.powertrainVariants.some(isPhev)
   const allEpaEstimated = epa.length > 0 && epa.every((field) => field.qualifier === 'C/D est')
   const fuelHeading = epaUnit === 'MPGe'
     ? '<em><strong>C/D</strong></em><strong> FUEL ECONOMY AND CHARGING</strong>'
@@ -447,7 +448,7 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], panelType: Pan
     const label = field.id === 'epa-fuel-economy'
       ? 'Combined/City/Highway'
       : field.id === 'epa-range'
-        ? hasPhevVariant ? 'EV Range (PHEV)' : 'Range'
+        ? hasPhevVariant ? 'EV Range' : 'Range'
         : field.label
     const qualifier = field.qualifier === 'C/D est' && !allEpaEstimated
       ? ' <em>(C/D est)</em>'
@@ -479,7 +480,7 @@ const renderFuelEconomy = (vehicle: Vehicle, fields: SpecField[], panelType: Pan
     .join('\n')
 }
 
-const renderSection = (vehicle: Vehicle, key: SectionKey, panelType: PanelType) => {
+const renderSection = (vehicle: Vehicle, key: Exclude<SectionKey, 'fuelEconomy'>, panelType: PanelType) => {
   if (!vehicle.sections[key].enabled) return ''
   if (key === 'price' && panelType === 'firstDrive') {
     return renderPrice(vehicle, populated(vehicle, key), panelType)
@@ -501,13 +502,6 @@ const renderSection = (vehicle: Vehicle, key: SectionKey, panelType: PanelType) 
   if (key === 'chassis') return renderChassis(fields)
   if (key === 'dimensions') return renderDimensions(vehicle, fields)
   if (key === 'testing') return renderTesting(fields, panelType)
-  if (key === 'fuelEconomy') {
-    const isCombustionOnly = vehicle.powertrainVariants.every((variant) => variant.type === 'combustion')
-    const relevantFields = isCombustionOnly
-      ? fields.filter((field) => field.id !== 'epa-electricity')
-      : fields
-    return renderFuelEconomy(vehicle, relevantFields, panelType)
-  }
   if (key === 'warranty') {
     return paragraph('WARRANTY', fields.map((field) => `${escapeHtml(field.value.trim())} ${escapeHtml(field.label.toLowerCase())}`))
   }
@@ -532,15 +526,22 @@ const renderVehicle = (
   const interiorSound = vehicle.sections.interiorSound.enabled
     ? populated(vehicle, 'interiorSound')
     : []
+  const phevOnly = isPhevOnly(vehicle.powertrainVariants)
   const fuelEconomy = vehicle.sections.fuelEconomy.enabled
-    ? populated(vehicle, 'fuelEconomy')
+    ? vehicle.sections.fuelEconomy.fields
+      .filter(field => showFuelField(field.id, panelType, vehicle.powertrainVariants))
+      .map(field => phevOnly && isHighwayField(field.id) ? formatPhevHighway(field) : field)
+      .filter(field => field.value.trim())
     : []
-  const combineInteriorAndFuel = panelType !== 'longTerm' && interiorSound.length > 0 && fuelEconomy.length > 0
+  const combineInteriorAndFuel = panelType !== 'longTerm' && !phevOnly && interiorSound.length > 0 && fuelEconomy.length > 0
   const sections = sectionOrder.flatMap((key) => {
     if (key === 'interiorSound' && combineInteriorAndFuel) {
       return [renderFuelEconomy(vehicle, fuelEconomy, panelType, interiorSound)]
     }
-    if (key === 'fuelEconomy' && combineInteriorAndFuel) return []
+    if (key === 'fuelEconomy') {
+      if (combineInteriorAndFuel || !fuelEconomy.length) return []
+      return [renderFuelEconomy(vehicle, fuelEconomy, panelType)]
+    }
     return [renderSection(vehicle, key, panelType)]
   }).filter(Boolean)
   return [intro, ...sections].filter(Boolean).join('\n')
