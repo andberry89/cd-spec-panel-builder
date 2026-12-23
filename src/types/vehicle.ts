@@ -63,7 +63,9 @@ export interface ElectricMotor {
   count?: 1 | 2
   type: ElectricMotorType
   power: string
+  powerRpm?: string
   torque: string
+  torqueRpm?: string
 }
 
 export interface PowertrainVariant {

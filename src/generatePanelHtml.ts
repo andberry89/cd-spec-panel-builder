@@ -273,20 +273,34 @@ const variantSystemDetails = (variant: PowertrainVariant, includeCombinedOutput 
   return details.length ? ` (${details.join('; ')})` : ''
 }
 
+const electricMotorLines = (variant: PowertrainVariant) => {
+  const single = variant.motorCount === 1
+  return variant.motors.slice(0, variant.motorCount).flatMap((motor, index) => {
+    const grouped = !single && motor.count === 2
+    const inline: string[] = []
+    const ratings: string[] = []
+    if (motor.type) inline.push(`${grouped ? '2 ' : ''}${escapeHtml(motor.type)}`)
+
+    for (const [label, value, unit, rpm] of [
+      ['Power', motor.power, 'hp', motor.powerRpm],
+      ['Torque', motor.torque, 'lb-ft', motor.torqueRpm],
+    ] as const) {
+      if (!value.trim()) continue
+      const figure = `${escapeHtml(value.trim())} ${unit}`
+      const speed = single ? rpm?.trim().replace(/\s*rpm$/i, '') : ''
+      if (speed) ratings.push(`${label}: ${figure} @ ${escapeHtml(speed)} rpm`)
+      else inline.push(`${figure}${grouped ? ' each' : ''}`)
+    }
+
+    if (!inline.length) return ratings
+    const location = single ? '' : index === 0 ? 'Front ' : 'Rear '
+    return [`${location}Motor${grouped ? 's' : ''}: ${inline.join(', ')}`, ...ratings]
+  })
+}
+
 const formatPowertrainVariant = (variant: PowertrainVariant): string[] => {
   if (variant.type === 'electric') {
-    const motors = variant.motors.slice(0, variant.motorCount)
-    const lines = motors.map((motor, index) => {
-      const output = [
-        motor.type ? `${motor.count === 2 ? '2 ' : ''}${escapeHtml(motor.type)}` : '',
-        motor.power.trim() ? `${escapeHtml(motor.power.trim())} hp${motor.count === 2 ? ' each' : ''}` : '',
-        motor.torque.trim() ? `${escapeHtml(motor.torque.trim())} lb-ft${motor.count === 2 ? ' each' : ''}` : '',
-      ].filter(Boolean)
-      if (!output.length) return ''
-      const location = variant.motorCount === 1 ? '' : index === 0 ? 'Front ' : 'Rear '
-      const label = `${location}Motor${motor.count === 2 ? 's' : ''}`
-      return `${label}: ${output.join(', ')}`
-    }).filter(Boolean)
+    const lines = electricMotorLines(variant)
     if (variant.combinedPower.trim()) lines.push(`Combined Power: ${escapeHtml(variant.combinedPower.trim())} hp`)
     if (variant.combinedTorque.trim()) lines.push(`Combined Torque: ${escapeHtml(variant.combinedTorque.trim())} lb-ft`)
     if (variant.batteryChemistry || variant.batteryCapacity.trim()) {
