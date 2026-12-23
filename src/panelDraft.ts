@@ -1,4 +1,6 @@
 import { createEmptyFields } from './data/fieldCatalog'
+import { isPhevOnly, restoreHighwayModes } from './data/fuelEconomy'
+import { activePowertrainOptions } from './data/powertrainOptions'
 import type { Panel } from './types/panel'
 import type { SectionKey } from './types/vehicle'
 
@@ -32,6 +34,8 @@ const isStringArray = (value: unknown): value is string[] =>
 const isField = (value: unknown) =>
   isRecord(value) && isString(value.id) && isString(value.label) && isString(value.value) &&
   (value.linkSone === undefined || typeof value.linkSone === 'boolean') &&
+  (value.phevModes === undefined || (isRecord(value.phevModes) &&
+    isString(value.phevModes.ev) && isString(value.phevModes.hybrid))) &&
   (value.soundStructured === undefined || typeof value.soundStructured === 'boolean') &&
   (value.soundSone === undefined || isString(value.soundSone))
 
@@ -157,6 +161,8 @@ export const loadPanelDraft = (): LoadedPanelDraft | null => {
     ) return null
     const panel = draft.panel
     for (const vehicle of [panel.vehicleOne, panel.vehicleTwo].filter((item) => item !== undefined)) {
+      const phevOnly = isPhevOnly(activePowertrainOptions(vehicle.powertrainVariants))
+      for (const field of vehicle.sections.fuelEconomy.fields) restoreHighwayModes(field, phevOnly)
       const topSpeed = vehicle.sections.testing.fields.find((field) => field.id === 'top-speed')
       if (topSpeed?.qualifier === "mfr's claim") topSpeed.qualifier = 'mfr claim'
       for (const field of vehicle.sections.interiorSound.fields) {

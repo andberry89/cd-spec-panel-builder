@@ -1,4 +1,5 @@
 import type { SectionKey, SpecField, PowertrainVariant } from '../types/vehicle'
+import { isHighwayField, isPhev } from './fuelEconomy'
 
 export const epaEconomyUnit = (options: PowertrainVariant[]) => {
   if (!options.length) return 'mpg'
@@ -11,7 +12,7 @@ export const measuredEconomyUnit = (id: string, options: PowertrainVariant[]) =>
   if (!options.length) return 'mpg'
   const units = new Set(options.map((variant) => {
     if (variant.type === 'electric') return 'MPGe'
-    if (variant.type === 'hybrid' && variant.plugInHybrid) {
+    if (isPhev(variant)) {
       return id === 'observed-fuel-economy' ? 'MPGe' : undefined
     }
     return 'mpg'
@@ -107,6 +108,7 @@ export const createEmptyFields = (sectionKey: SectionKey): SpecField[] =>
     id,
     label,
     value: '',
+    ...(isHighwayField(id) ? { phevModes: { ev: '', hybrid: '' } } : {}),
     ...(sectionKey === 'interiorSound' ? { soundStructured: true } : {}),
     ...(unit ? { unit } : {}),
   }))
