@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { VehicleTypeSpec } from '../types/vehicle'
+import { guidance } from '../data/editorialGuidance'
+import EditorialHelp from './EditorialHelp.vue'
 
 const props = defineProps<{ modelValue: VehicleTypeSpec }>()
 const emit = defineEmits<{ 'update:modelValue': [value: VehicleTypeSpec] }>()
@@ -87,8 +89,8 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
       />
     </label>
 
-    <fieldset class="choice-group">
-      <legend>Motor position</legend>
+    <fieldset class="choice-group" aria-label="Motor position">
+      <legend>Motor position <EditorialHelp label="Motor position" :note="guidance.motorPosition" /></legend>
       <label v-for="position in ['front', 'mid', 'rear'] as const" :key="position" class="choice">
         <input
           type="checkbox"
@@ -99,8 +101,8 @@ const toggleBodyStyle = (style: string, checked: boolean) => {
       </label>
     </fieldset>
 
-    <fieldset class="choice-group">
-      <legend>Body style</legend>
+    <fieldset class="choice-group" aria-label="Body style">
+      <legend>Body style <EditorialHelp label="Body style and seating" :note="guidance.bodyStyle" /></legend>
       <label v-for="style in bodyStyles" :key="style" class="choice">
         <input
           type="checkbox"
@@ -159,7 +161,7 @@ input:not([type="checkbox"]) {
 
 legend {
   float: left;
-  width: 6.5rem;
+  width: 8rem;
   padding: 0;
 }
 

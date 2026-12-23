@@ -28,7 +28,7 @@ it('copies the complete Mercedes electric panel and restores its grouped motors'
       'Combined/City/Highway': '85–92/90–95/80–90', 'EPA Range': '314–325',
     })) await control(caption).setValue(value)
 
-    await wrapper.get('.price-form-heading button').trigger('click')
+    await wrapper.get('.price-form-heading .add-button').trigger('click')
     const trim = wrapper.findAll('.trim-form')[1]!
     await formControl(trim, 'Trim or configuration').setValue('GT63')
     await formControl(trim, 'Base price').setValue('177000')

@@ -26,7 +26,7 @@ it('copies the complete BMW X5 First Drive panel from the form', async () => {
     })) {
       await control(caption).setValue(value)
     }
-    await wrapper.get('.price-form-heading button').trigger('click')
+    await wrapper.get('.price-form-heading .add-button').trigger('click')
     const xDrive = wrapper.findAll('.trim-form')[1]!
     await formControl(xDrive, 'Trim or configuration').setValue('xDrive')
     await formControl(xDrive, 'Base price').setValue('73550')
