@@ -148,7 +148,7 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
                   <option :value="2">2</option>
                 </select>
               </label>
-              <label v-if="variant.type === 'electric'">
+              <label v-if="variant.type === 'electric'" :class="{ 'single-motor-type': variant.motorCount === 1 }">
                 Motor type
                 <select :value="variant.motors[motorIndex - 1]?.type" @change="updateMotor(variant, motorIndex - 1, 'type', text($event) as ElectricMotor['type'])">
                   <option value="">Select</option>
@@ -162,9 +162,19 @@ const text = (event: Event) => (event.target as HTMLInputElement).value
                 Power (hp)
                 <input :value="variant.motors[motorIndex - 1]?.power" inputmode="numeric" @input="updateMotor(variant, motorIndex - 1, 'power', text($event))" />
               </label>
+              <label v-if="variant.type === 'electric' && variant.motorCount === 1">
+                Power at (rpm)
+                <input :value="variant.motors[0].powerRpm ?? ''" inputmode="numeric" placeholder="Optional"
+                  @input="updateMotor(variant, 0, 'powerRpm', text($event))" />
+              </label>
               <label>
                 Torque (lb-ft)
                 <input :value="variant.motors[motorIndex - 1]?.torque" inputmode="numeric" @input="updateMotor(variant, motorIndex - 1, 'torque', text($event))" />
+              </label>
+              <label v-if="variant.type === 'electric' && variant.motorCount === 1">
+                Torque at (rpm)
+                <input :value="variant.motors[0].torqueRpm ?? ''" inputmode="numeric" placeholder="Optional"
+                  @input="updateMotor(variant, 0, 'torqueRpm', text($event))" />
               </label>
             </div>
           </fieldset>
@@ -237,7 +247,8 @@ h4 { margin: 0; font-size: 0.95rem; }
 .variant-entry { border-bottom: 1px solid #deded8; }
 .variant-entry > summary { padding: 0.7rem 0; color: #343530; font-size: 0.88rem; font-weight: 600; }
 .variant-content { display: grid; min-width: 0; gap: 0.75rem; padding: 0.1rem 0 0.9rem 1.1rem; }
-.variant-content > label { max-width: 25rem; }
+.variant-content > label, .single-motor-type { max-width: 25rem; }
+.single-motor-type { grid-column: 1 / -1; }
 .motor-entry, .system-output, .battery-group { display: grid; min-width: 0; gap: 0.65rem; margin: 0; padding: 0.55rem 0; border: 0; border-top: 1px solid #ecece7; }
 .variant-content legend { padding: 0 0.3rem 0 0; color: #55574f; font-size: 0.78rem; font-weight: 600; }
 .check-option { display: flex; align-items: center; gap: 0.45rem; }

@@ -10,7 +10,7 @@ export const guidance = {
   engines: 'List engines from least to most powerful. Use Move up and Move down to change the order.',
   combined: 'Use combined power and torque only when the manufacturer supplies them. Leave any unpublished total blank.',
   battery: 'For EVs and plug-in hybrids, round battery capacity to the nearest whole kWh. Omit capacity for non-plug-in hybrids.',
-  motorRpm: 'If you know the rpm, use separate Power and Torque lines with rpm in the HTML editor. Remove the corresponding figures from the Motor line to avoid repeating them.',
+  motorRpm: 'Enter rpm where known. Each rating with an rpm gets its own line. Other ratings stay on the Motor line.',
 }
 
 const notes: Record<string, string> = {

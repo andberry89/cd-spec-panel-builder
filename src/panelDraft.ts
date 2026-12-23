@@ -72,6 +72,8 @@ const isPowertrainVariant = (value: unknown) =>
   value.motors.length === 2 &&
   value.motors.every((motor) =>
     isRecord(motor) && isString(motor.type) && isString(motor.power) && isString(motor.torque) &&
+    (motor.powerRpm === undefined || isString(motor.powerRpm)) &&
+    (motor.torqueRpm === undefined || isString(motor.torqueRpm)) &&
     (motor.count === undefined || motor.count === 1 || motor.count === 2),
   ) &&
   (value.motorCount === 1 || value.motorCount === 2) &&
